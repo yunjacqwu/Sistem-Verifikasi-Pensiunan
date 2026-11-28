@@ -1,0 +1,110 @@
+<?php
+// file: tests/regresi/halaman_test.php
+// Tes regresi halaman: skrip inline, handler inline, aset yang hilang, CDN, sintaks JS,
+// CSP, dan redirect halaman terproteksi. Tidak butuh database dan tidak butuh login.
+// Jalankan (Apache menyala): php tests/regresi/halaman_test.php
+
+$root = realpath(__DIR__ . '/../..');
+$base = 'http://localhost/absensi_pensiunan_dev';
+$hasil = [];
+
+function cek(bool $kondisi, string $nama, array &$hasil, string $detail = ''): void {
+    $hasil[] = [$kondisi, $nama . ($detail !== '' && !$kondisi ? " ($detail)" : '')];
+}
+
+function file_halaman(string $root): array {
+    $daftar = [];
+    foreach (['admin', 'users', 'includes'] as $dir) {
+        foreach (glob("$root/$dir/*.php") ?: [] as $f) {
+            if (!str_contains($f, 'backup')) $daftar[] = $f;
+        }
+    }
+    return $daftar;
+}
+
+$halaman = file_halaman($root);
+$pola_inline = '/<script(?![^>]*\bsrc\s*=)(?![^>]*type\s*=\s*["\']application\/json["\'])[^>]*>/i';
+$pola_handler = '/\son[a-z]+\s*=\s*["\']/i';
+
+// 1) Tidak ada skrip inline atau handler inline di halaman.
+foreach ($halaman as $f) {
+    $isi = file_get_contents($f);
+    $rel = str_replace("$root/", '', $f);
+    cek(!preg_match($pola_inline, $isi), "tanpa skrip inline: $rel", $hasil, 'ada <script> tanpa src');
+    cek(!preg_match($pola_handler, $isi), "tanpa handler inline: $rel", $hasil, 'ada atribut onclick/onchange dll');
+    cek(stripos($isi, 'cdn.tailwindcss.com') === false, "tanpa CDN Tailwind: $rel", $hasil, 'masih memuat CDN');
+}
+
+// 2) Setiap aset lokal yang dirujuk halaman ada di disk.
+$rujukan_hilang = [];
+foreach ($halaman as $f) {
+    preg_match_all('~(?:src|href)="/absensi_pensiunan_dev/([^"?#]+)~', file_get_contents($f), $m);
+    foreach ($m[1] as $aset) {
+        if (!file_exists("$root/$aset") && !str_ends_with($aset, '/')) {
+            $rujukan_hilang[] = $aset;
+        }
+    }
+}
+$rujukan_hilang = array_values(array_unique($rujukan_hilang));
+cek(!$rujukan_hilang, 'semua aset lokal yang dirujuk halaman ada', $hasil, implode(', ', $rujukan_hilang));
+
+// 3) Setiap file JS di static/js lolos pemeriksaan sintaks.
+$js_gagal = [];
+foreach (glob("$root/static/js/*.js") ?: [] as $js) {
+    exec('node --check ' . escapeshellarg($js) . ' 2>&1', $keluaran, $kode);
+    if ($kode !== 0) $js_gagal[] = basename($js);
+    $keluaran = [];
+}
+cek(!$js_gagal, 'semua static/js lolos node --check', $hasil, implode(', ', $js_gagal));
+
+// 4) CSP di bootstrap: script-src tanpa unsafe-inline dan tanpa CDN.
+$bootstrap = file_get_contents("$root/config/bootstrap.php");
+preg_match("/script-src([^;\"]*)/", $bootstrap, $sm);
+$script_src = $sm[1] ?? '';
+cek($script_src !== '', 'CSP punya script-src', $hasil);
+cek(!str_contains($script_src, "'unsafe-inline'"), 'script-src tanpa unsafe-inline', $hasil, $script_src);
+cek(!str_contains($script_src, 'https://'), 'script-src tanpa domain CDN', $hasil, $script_src);
+
+// 5) Halaman terproteksi redirect ke login saat belum masuk, dan selalu mengirim CSP.
+$ambil = function (string $url): array {
+    $ctx = stream_context_create(['http' => ['method' => 'GET', 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 5]]);
+    @file_get_contents($url, false, $ctx);
+    $header = $http_response_header ?? [];
+    $status = 0;
+    $lokasi = '';
+    $csp = false;
+    foreach ($header as $h) {
+        if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $x)) $status = (int)$x[1];
+        if (stripos($h, 'Location:') === 0) $lokasi = trim(substr($h, 9));
+        if (stripos($h, 'Content-Security-Policy:') === 0) $csp = true;
+    }
+    return ['status' => $status, 'lokasi' => $lokasi, 'csp' => $csp, 'ada_respons' => $header !== []];
+};
+
+$terproteksi = [
+    'admin/dashboard.php', 'admin/data_pensiunan.php', 'admin/riwayat_absen.php',
+    'admin/kelola_dokumen.php', 'admin/audit_log.php', 'admin/kelola_admin.php',
+    'users/dashboard.php', 'users/absen.php',
+];
+$server_hidup = $ambil("$base/users/login.php")['ada_respons'];
+cek($server_hidup, 'server Apache menjawab di localhost', $hasil, 'nyalakan Apache dulu');
+
+if ($server_hidup) {
+    foreach ($terproteksi as $p) {
+        $r = $ambil("$base/$p");
+        cek($r['status'] >= 300 && $r['status'] < 400 && str_contains($r['lokasi'], 'login'), "redirect ke login: $p", $hasil, "status {$r['status']}, lokasi '{$r['lokasi']}'");
+    }
+    foreach (['admin/login.php', 'users/login.php'] as $p) {
+        $r = $ambil("$base/$p");
+        cek($r['csp'], "CSP dikirim: $p", $hasil);
+    }
+}
+
+$lulus = 0;
+$gagal = 0;
+foreach ($hasil as [$ok, $nama]) {
+    if ($ok) { $lulus++; echo "PASS  $nama\n"; }
+    else     { $gagal++; echo "FAIL  $nama\n"; }
+}
+echo "\nLulus: $lulus, gagal: $gagal\n";
+exit($gagal === 0 ? 0 : 1);
