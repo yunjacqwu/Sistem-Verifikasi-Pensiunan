@@ -391,7 +391,7 @@ try {
                     <div class="sticky top-0 z-10 bg-slate-50 pb-2">
                         <h3 class="font-bold text-slate-700">Aksi Admin <span class="text-sm font-normal text-slate-500">(<?= number_format($total_admin); ?>)</span></h3>
                     </div>
-                    <div class="overflow-y-auto pr-1 space-y-3" style="max-height: 70vh;">
+                    <div class="overflow-y-auto pr-1 space-y-3 max-h-[70vh]">
                         <?php
                         $events_page    = $events_page_admin;
                         $events_grouped = $grouped_admin;
@@ -405,7 +405,7 @@ try {
                     <div class="sticky top-0 z-10 bg-slate-50 pb-2">
                         <h3 class="font-bold text-slate-700">Aksi Pensiunan <span class="text-sm font-normal text-slate-500">(<?= number_format($total_user); ?>)</span></h3>
                     </div>
-                    <div class="overflow-y-auto pr-1 space-y-3" style="max-height: 70vh;">
+                    <div class="overflow-y-auto pr-1 space-y-3 max-h-[70vh]">
                         <?php
                         $events_page    = $events_page_user;
                         $events_grouped = $grouped_user;

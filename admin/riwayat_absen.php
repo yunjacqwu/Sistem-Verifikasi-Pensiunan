@@ -444,7 +444,7 @@ $query_string = http_build_query($query_params);
             </div>
             
             <!-- Modal Detail Lapor Diri per Tahun -->
-            <div x-show="modalDetailLapor" @keydown.escape.window="tutupDetail" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-40 p-4 !mt-0" style="display:none;">
+            <div x-show="modalDetailLapor" @keydown.escape.window="tutupDetail" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-40 p-4 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-slate-200 flex flex-col max-h-[90vh]">
 
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
@@ -548,7 +548,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Lihat Foto -->
-            <div x-show="modalFoto" @keydown.escape.window="tutupFoto" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalFoto" @keydown.escape.window="tutupFoto" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col">
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
                         <div>
@@ -603,7 +603,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Tolak -->
-            <div x-show="modalTolak" @keydown.escape.window="tutupTolak" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalTolak" @keydown.escape.window="tutupTolak" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
                     <form action="proses_verifikasi_absen.php" method="POST">
                         <?= csrf_field(); ?>

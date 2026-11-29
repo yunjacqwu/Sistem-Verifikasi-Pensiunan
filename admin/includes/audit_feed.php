@@ -73,7 +73,7 @@
 
                         <!-- Detail -->
                         <?php if ($e['has_detail']): ?>
-                        <div x-show="open" x-transition class="px-4 pb-4 pt-1 border-t border-slate-100 space-y-2 overflow-x-hidden" style="display:none;">
+                        <div x-show="open" x-transition class="px-4 pb-4 pt-1 border-t border-slate-100 space-y-2 overflow-x-hidden" x-cloak>
                             <?php
                             if ($e['tabel_terkait'] === 'dokumen' && $e['is_user']):
                                 $jenis_list = array_column($e['details'], 'nilai_baru');

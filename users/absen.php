@@ -64,8 +64,7 @@ $extra_script = '<script defer src="/absensi_pensiunan_dev/static/js/absen.js"><
         <!-- Area kamera -->
         <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 flex flex-col items-center">
 
-            <div class="w-full max-w-sm bg-slate-900 rounded-2xl overflow-hidden relative shadow-inner mb-6"
-                 style="aspect-ratio: 3/4;">
+            <div class="w-full max-w-sm bg-slate-900 rounded-2xl overflow-hidden relative shadow-inner mb-6" aspect-[3/4]>
 
                 <video id="live-camera"
                        class="w-full h-full object-cover"
@@ -90,7 +89,7 @@ $extra_script = '<script defer src="/absensi_pensiunan_dev/static/js/absen.js"><
                         <ellipse cx="100" cy="100" rx="55" ry="75" fill="none" stroke="white" stroke-width="3" stroke-dasharray="6 6" opacity="0.8"/>
                     </svg>
                     <!-- Frame KTP lebih kecil dan ada jarak dari siluet -->
-                    <div class="relative" style="width:65%; aspect-ratio: 85.6/54; border: 3px dashed rgba(255,255,255,0.85); border-radius: 10px; box-shadow: 0 0 0 2000px rgba(0,0,0,0.35);">
+                    <div class="relative w-[65%] aspect-[85.6/54] border-[3px] border-dashed border-[rgba(255,255,255,0.85)] rounded-[10px] shadow-[0_0_0_2000px_rgba(0,0,0,0.35)]">
                         <span class="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap bg-black/55 text-white text-xs px-3 py-0.5 rounded-full">
                             Posisikan KTP di sini
                         </span>
@@ -154,8 +153,7 @@ $extra_script = '<script defer src="/absensi_pensiunan_dev/static/js/absen.js"><
 
             <!-- Preview foto besar -->
             <img id="preview-besar" src="" alt="Preview Foto"
-                class="w-full rounded-xl border border-slate-200 shadow-sm object-cover"
-                style="aspect-ratio: 3/4;">
+                class="w-full rounded-xl border border-slate-200 shadow-sm object-cover" aspect-[3/4]>
 
             <!-- Dua tombol -->
             <div class="flex gap-3 w-full">

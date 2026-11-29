@@ -111,6 +111,17 @@ foreach ($halaman as $f) {
 }
 cek(!$tanpa_daftar, 'setiap x-data terdaftar di Alpine.data', $hasil, implode(', ', $tanpa_daftar));
 
+// 4f) CSP tanpa unsafe-inline untuk style: tidak ada atribut style atau blok <style> di halaman (export Excel dikecualikan).
+$pakai_style = [];
+foreach ($halaman as $f) {
+    if (str_contains($f, 'export_')) continue;
+    $isi = file_get_contents($f);
+    if (preg_match('~\sstyle\s*=~i', $isi) || stripos($isi, '<style') !== false) {
+        $pakai_style[] = str_replace("$root/", '', $f);
+    }
+}
+cek(!$pakai_style, 'tidak ada atribut style atau blok <style> di halaman', $hasil, implode(', ', $pakai_style));
+
 $excel = file_get_contents("$root/admin/export_excel.php");
 cek(!preg_match('/\bpin\b/i', $excel), 'export_excel.php tidak memuat PIN', $hasil);
 

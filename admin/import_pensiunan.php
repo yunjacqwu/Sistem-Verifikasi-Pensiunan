@@ -147,7 +147,7 @@ if (!isset($_SESSION['admin_logged_in'])) {
                     <p id="overlay-progress-text" class="text-sm text-slate-500">Mengenkripsi data pensiunan</p>
 
                     <div class="w-full bg-slate-100 rounded-full h-2 mt-4 overflow-hidden">
-                        <div id="overlay-progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 5%"></div>
+                        <div id="overlay-progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500 w-[5%]"></div>
                     </div>
 
                     <p class="text-xs text-slate-500 mt-3">Proses ini bisa memakan waktu beberapa menit untuk data dalam jumlah besar. Jangan tutup atau muat ulang halaman ini.</p>
