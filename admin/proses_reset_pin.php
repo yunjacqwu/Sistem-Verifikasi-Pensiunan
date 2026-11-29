@@ -2,6 +2,8 @@
 // file: admin/proses_reset_pin.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'pin.reset');
 require_once '../config/audit.php';
 require_once '../config/csrf.php';
 require_once '../config/security.php';

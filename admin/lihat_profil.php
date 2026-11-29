@@ -4,6 +4,8 @@
 // Setiap pembukaan dicatat ke audit sebelum data dikirim.
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'data_pensiunan.lihat');
 require_once '../config/audit.php';
 require_once '../config/crypto.php';
 

@@ -2,6 +2,8 @@
 // file: admin/audit_log.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'audit.lihat');
 require_once '../config/crypto.php';
 require_once '../config/helper.php';
 

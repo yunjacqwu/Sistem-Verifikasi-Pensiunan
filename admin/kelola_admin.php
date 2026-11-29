@@ -9,6 +9,7 @@ require_once '../config/security.php';
 require_once '../config/audit.php';
 require_once '../config/totp.php';
 require_once '../config/admin_2fa.php';
+require_once '../config/hak.php';
 
 if (!isset($_SESSION['admin_logged_in'])) {
     header('Location: login.php');
@@ -37,13 +38,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kode      = trim($_POST['kode'] ?? '');
     $konteks   = 'aksi_admin_' . $me_id;
 
-    if (!in_array($aksi, ['buat_admin', 'reset_password', 'reset_2fa', 'ubah_peran', 'hapus_admin'], true)) {
+    if (!in_array($aksi, ['buat_admin', 'reset_password', 'reset_2fa', 'ubah_peran', 'hapus_admin', 'simpan_hak'], true)) {
         $pesan_error = 'Tindakan tidak dikenal.';
     } elseif (!$saya_super) {
         $pesan_error = 'Hanya super admin yang bisa melakukan tindakan ini.';
-    } elseif (rate_limit_check($db, $konteks, 5, 600) > 0) {
+    } elseif ($aksi !== 'simpan_hak' && rate_limit_check($db, $konteks, 5, 600) > 0) {
         $pesan_error = 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.';
-    } elseif (!$saya_aktif_2fa) {
+    } elseif ($aksi !== 'simpan_hak' && !$saya_aktif_2fa) {
         $pesan_error = 'Akun Anda belum mengaktifkan verifikasi dua langkah. Aktifkan dulu untuk melakukan tindakan ini.';
     } else {
         $galat = '';
@@ -51,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nama_baru = trim($_POST['nama'] ?? '');
         $peran_baru = (string)($_POST['peran'] ?? '');
 
-        if (mb_strlen($alasan) < 5) {
+        if ($aksi !== 'simpan_hak' && mb_strlen($alasan) < 5) {
             $galat = 'Isi alasan (minimal 5 karakter).';
         } elseif ($aksi === 'buat_admin') {
             if (!preg_match('/^[a-z0-9_]{3,30}$/', $username_baru)) {
@@ -67,12 +68,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($galat !== '') {
             $pesan_error = $galat;
-        } elseif (!admin_verifikasi_saya($db, $me_id, $password, $kode)) {
+        } elseif ($aksi !== 'simpan_hak' && !admin_verifikasi_saya($db, $me_id, $password, $kode)) {
             rate_limit_hit($db, $konteks, 5, 600);
             $pesan_error = 'Password atau kode verifikasi tidak valid.';
         } else {
             try {
-                if ($aksi === 'buat_admin') {
+                if ($aksi === 'simpan_hak') {
+                    $st = $db->prepare("SELECT id, username FROM admin_sistem WHERE id = :id AND peran <> 'super' AND id <> :me");
+                    $st->execute(['id' => $target_id, 'me' => $me_id]);
+                    $sasaran = $st->fetch(PDO::FETCH_ASSOC);
+                    if (!$sasaran) {
+                        $pesan_error = 'Admin itu tidak ditemukan atau haknya tidak bisa diatur di sini.';
+                    } else {
+                        $pilih = array_values(array_intersect(array_keys(HAK_DAFTAR), (array)($_POST['hak'] ?? [])));
+                        $pilih = array_values(array_filter($pilih, fn($h) => !isset(HAK_INDUK[$h]) || in_array(HAK_INDUK[$h], $pilih, true)));
+                        sort($pilih);
+                        $st = $db->prepare("SELECT hak FROM admin_hak WHERE admin_id = :id");
+                        $st->execute(['id' => $target_id]);
+                        $lama = $st->fetchAll(PDO::FETCH_COLUMN);
+                        sort($lama);
+                        if ($lama === $pilih) {
+                            $pesan_sukses = 'Tidak ada perubahan hak akses.';
+                        } else {
+                            $db->prepare("DELETE FROM admin_hak WHERE admin_id = :id")->execute(['id' => $target_id]);
+                            $tambah = $db->prepare("INSERT INTO admin_hak (admin_id, hak) VALUES (:id, :h)");
+                            foreach ($pilih as $h) {
+                                $tambah->execute(['id' => $target_id, 'h' => $h]);
+                            }
+                            audit_tulis($db, null, 'admin_hak', 'simpan_hak', implode(', ', $lama),
+                                implode(', ', $pilih) . ' untuk ' . $sasaran['username'], $me_username);
+                            $pesan_sukses = 'Hak akses ' . $sasaran['username'] . ' sudah diperbarui.';
+                        }
+                    }
+                } elseif ($aksi === 'buat_admin') {
                     $ada = $db->prepare("SELECT id FROM admin_sistem WHERE username = :u");
                     $ada->execute(['u' => $username_baru]);
                     if ($ada->fetchColumn()) {
@@ -130,6 +158,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $daftar = $db->query("SELECT id, username, nama, peran, totp_aktif FROM admin_sistem ORDER BY username")->fetchAll(PDO::FETCH_ASSOC);
+$hak_aktif = [];
+foreach ($db->query("SELECT admin_id, hak FROM admin_hak")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+    $hak_aktif[(int)$r['admin_id']][] = $r['hak'];
+}
 if ($pesan_sukses === '' && isset($_GET['sukses'])) { $pesan_sukses = (string)$_GET['sukses']; }
 if ($pesan_error === '' && isset($_GET['error'])) { $pesan_error = (string)$_GET['error']; }
 $current_page = 'kelola_admin.php';
@@ -145,6 +177,7 @@ $current_page = 'kelola_admin.php';
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/vendor/daisyui-4.12.10.full.min.css" integrity="sha384-yxrQVVFFRZdq4Z/YbeTDzSYbn1W6VnVonm2vAgnxtxUMehcccE4k2NufOz2tJnOe">
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/css/fonts.css">
     <script defer src="/absensi_pensiunan_dev/static/js/modal-focus.js"></script>
+    <script src="/absensi_pensiunan_dev/static/js/hak-akses.js"></script>
     <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-csp-3.14.1.min.js" integrity="sha384-rCnzN/DdCU4dORuP99iqMm3OJPQKDUtMAjgeZ9nfqF9Fz4P/n4BGlOrtfsaiDNAL"></script>
 </head>
 <body class="bg-slate-100 font-sans antialiased text-slate-800">
@@ -249,6 +282,56 @@ $current_page = 'kelola_admin.php';
                     <p class="text-sm text-slate-500">Membuat admin, mereset password, mereset dua langkah, dan mengubah peran hanya bisa dilakukan oleh super admin.</p>
                 </div>
             <?php else: ?>
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6" x-data="hakAkses">
+                    <h3 class="font-bold text-slate-800 mb-1">Hak akses admin</h3>
+                    <p class="text-sm text-slate-500 mb-4">Pilih admin di kiri, lalu atur setiap hak menjadi Tidak atau Ya. Super admin selalu punya semua hak. Perubahan disimpan untuk admin yang sedang dipilih.</p>
+                    <?php
+                    $hak_json = ['admins' => [], 'daftar' => []];
+                    foreach (HAK_DAFTAR as $kunci => $label) {
+                        $hak_json['daftar'][] = ['kunci' => $kunci, 'label' => $label, 'induk' => HAK_INDUK[$kunci] ?? null];
+                    }
+                    foreach ($daftar as $a) {
+                        if ($a['peran'] === 'super' || (int)$a['id'] === $me_id) continue;
+                        $hak_json['admins'][] = ['id' => (int)$a['id'], 'username' => $a['username'], 'nama' => $a['nama'], 'hak' => $hak_aktif[(int)$a['id']] ?? []];
+                    }
+                    ?>
+                    <script type="application/json" id="data-hak"><?= json_encode($hak_json, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?></script>
+                    <?php if (!$hak_json['admins']): ?>
+                        <p class="text-sm text-slate-500">Belum ada admin biasa yang bisa diatur haknya.</p>
+                    <?php else: ?>
+                        <form method="POST" action="kelola_admin.php" class="space-y-4">
+                            <?= csrf_field(); ?>
+                            <input type="hidden" name="aksi" value="simpan_hak">
+                            <input type="hidden" name="target_id" :value="terpilihId">
+                            <template x-for="k in hakTerpilih" :key="k">
+                                <input type="hidden" name="hak[]" :value="k">
+                            </template>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
+                                    <template x-for="a in daftarAdmin" :key="a.id">
+                                        <button type="button" :data-id="a.id" @click="pilih" :class="a.kelas" class="w-full text-left px-4 py-3 text-sm">
+                                            <span class="font-mono font-semibold" x-text="a.username"></span>
+                                            <span class="block text-xs opacity-75" x-text="a.nama"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                                <div class="md:col-span-2 border border-slate-200 rounded-xl divide-y divide-slate-100">
+                                    <template x-for="b in baris" :key="b.kunci">
+                                        <div :class="b.kelasBaris" class="flex items-center justify-between gap-4 px-4 py-3">
+                                            <p class="text-sm font-semibold text-slate-800" x-text="b.label"></p>
+                                            <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm font-semibold shrink-0">
+                                                <button type="button" :data-kunci="b.kunci" data-nilai="tidak" @click="set" :class="b.kelasTidak" :disabled="b.nonaktif" class="px-4 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed">Tidak</button>
+                                                <button type="button" :data-kunci="b.kunci" data-nilai="ya" @click="set" :class="b.kelasYa" :disabled="b.nonaktif" class="px-4 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed">Ya</button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Simpan hak akses</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
                     <h3 class="font-bold text-slate-800 mb-1">Buat admin baru</h3>
                     <p class="text-sm text-slate-500 mb-4">Password sementara dibuat otomatis dan ditampilkan sekali. Admin baru harus mendaftar dua langkah saat login pertama.</p>

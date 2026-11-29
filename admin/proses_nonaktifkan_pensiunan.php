@@ -2,6 +2,8 @@
 // file: admin/proses_nonaktifkan_pensiunan.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'data_pensiunan.ubah');
 require_once '../config/audit.php';
 require_once '../config/crypto.php';
 require_once '../config/csrf.php';

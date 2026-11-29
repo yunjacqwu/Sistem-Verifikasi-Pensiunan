@@ -2,6 +2,8 @@
 // file: admin/data_pensiunan.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'data_pensiunan.lihat');
 require_once '../config/crypto.php';
 require_once '../config/csrf.php';
 
@@ -303,13 +305,13 @@ $query_string = http_build_query($query_params);
                         </svg>
                         Export Excel (.xls)
                     </a>
-                    <button @click="atur" data-kolom="modalTambah" data-nilai="true"
+                    <?php if (hak_saya($db, 'data_pensiunan.ubah')): ?><button @click="atur" data-kolom="modalTambah" data-nilai="true"
                             class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
                         </svg>
                         Tambah Pensiunan
-                    </button>
+                    </button><?php endif; ?>
                 </div>
             </div>
 
@@ -467,21 +469,21 @@ $query_string = http_build_query($query_params);
                                             </button>
 
                                             <!-- Reset PIN -->
-                                            <button @click="klikResetPin" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
+                                            <?php if (hak_saya($db, 'pin.reset')): ?><button @click="klikResetPin" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
                                                     class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Reset PIN">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                                                 </svg>
-                                            </button>
+                                            </button><?php endif; ?>
 
                                             <!-- Nonaktifkan -->
-                                            <button @click="klikNonaktif" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>" data-status="<?= htmlspecialchars($row['status'], ENT_QUOTES); ?>"
+                                            <?php if (hak_saya($db, 'data_pensiunan.ubah')): ?><button @click="klikNonaktif" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>" data-status="<?= htmlspecialchars($row['status'], ENT_QUOTES); ?>"
                                                     class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
                                                     title="<?= $row['status'] === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'; ?>">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
                                                 </svg>
-                                            </button>
+                                            </button><?php endif; ?>
 
                                         </div>
                                     </td>
@@ -565,14 +567,14 @@ $query_string = http_build_query($query_params);
                                 <input type="hidden" name="npk" :value="aktif.npk">
 
                                 <div class="flex justify-end">
-                                    <button type="button" @click="toggleEdit"
+                                    <?php if (hak_saya($db, 'data_pensiunan.ubah')): ?><button type="button" @click="toggleEdit"
                                             :class="kelasTombolEdit"
                                             class="text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                         <span x-text="teksTombolEdit"></span>
-                                    </button>
+                                    </button><?php endif; ?>
                                 </div>
 
                                 <!-- Identitas -->
@@ -809,14 +811,14 @@ $query_string = http_build_query($query_params);
 
                     <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center rounded-b-2xl">
                         <!-- Tombol Alih Status — hanya tampil di tab identitas -->
-                        <button x-show="tabIdentitas"
+                        <?php if (hak_saya($db, 'data_pensiunan.ubah')): ?><button x-show="tabIdentitas"
                                 @click="klikAlihStatus"
                                 class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
                             </svg>
                             Alih Status Penerima
-                        </button>
+                        </button><?php endif; ?>
                         <div x-show="tabBukanIdentitas"></div>
                         <button @click="tutupDetail"
                                 class="bg-slate-700 hover:bg-slate-800 text-white px-5 py-2 rounded-lg font-medium text-sm">

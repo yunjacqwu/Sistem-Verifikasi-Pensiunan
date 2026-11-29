@@ -2,6 +2,8 @@
 // file: admin/export_pin_import.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'pin.ekspor');
 require_once '../config/audit.php';
 require_once '../config/crypto.php';
 require_once __DIR__ . '/../vendor/autoload.php';

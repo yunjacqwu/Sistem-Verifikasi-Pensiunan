@@ -2,6 +2,8 @@
 // file: admin/import_pensiunan.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'import');
 require_once '../config/csrf.php';
 
 $pin_hasil_import = $pin_hasil_import ?? [];
@@ -60,7 +62,7 @@ if (!isset($_SESSION['admin_logged_in'])) {
                             <h4 class="font-bold text-amber-900">PIN sementara — tampil satu kali</h4>
                             <p class="text-xs text-amber-800 mb-2">Simpan/sampaikan dengan aman sekarang. Unduh Excel hanya bisa dilakukan sekali dan kedaluwarsa dalam 15 menit. Hapus file Excel setelah PIN dikirim.</p>
                             <?php if (isset($batch_id) && $batch_id !== ''): ?>
-                                <a href="export_pin_import.php?batch=<?= urlencode($batch_id); ?>" class="inline-block mb-2 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">Unduh Excel PIN</a>
+                                <?php if (hak_saya($db, 'pin.ekspor')): ?><a href="export_pin_import.php?batch=<?= urlencode($batch_id); ?>" class="inline-block mb-2 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">Unduh Excel PIN</a><?php endif; ?>
                             <?php endif; ?>
                             <div class="overflow-auto max-h-64"><table class="w-full text-sm"><thead><tr><th class="text-left">NPK</th><th class="text-left">PIN sementara</th></tr></thead><tbody>
                             <?php foreach ($pin_hasil_import as $pin_row): ?>

@@ -2,6 +2,8 @@
 // file: admin/riwayat_absen.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'riwayat.lihat');
 require_once '../config/crypto.php';
 require_once '../config/helper.php';
 require_once '../config/csrf.php';
@@ -390,7 +392,7 @@ $query_string = http_build_query($query_params);
                                             </button>
 
                                             <!-- Tombol Setujui -->
-                                            <form action="proses_verifikasi_absen.php" method="POST">
+                                            <?php if (hak_saya($db, 'riwayat.ubah')): ?><form action="proses_verifikasi_absen.php" method="POST">
                                                 <?= csrf_field(); ?>
                                                 <input type="hidden" name="id_lapor" value="<?= $row['id']; ?>">
                                                 <input type="hidden" name="npk"      value="<?= htmlspecialchars($row['npk'], ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); ?>">
@@ -401,15 +403,15 @@ $query_string = http_build_query($query_params);
                                                         <?= $status === 'Disetujui' ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white'; ?>">
                                                     Setujui
                                                 </button>
-                                            </form>
+                                            </form><?php endif; ?>
 
                                             <!-- Tombol Tolak — buka modal -->
-                                            <button @click="klikTolak" data-id="<?= $row['id']; ?>" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
+                                            <?php if (hak_saya($db, 'riwayat.ubah')): ?><button @click="klikTolak" data-id="<?= $row['id']; ?>" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
                                                     <?= $status === 'Ditolak' ? 'disabled' : ''; ?>
                                                     class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors
                                                     <?= $status === 'Ditolak' ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white'; ?>">
                                                 Tolak
-                                            </button>
+                                            </button><?php endif; ?>
 
                                         </div>
                                     </td>
@@ -605,7 +607,7 @@ $query_string = http_build_query($query_params);
             <!-- Modal Tolak -->
             <div x-show="modalTolak" @keydown.escape.window="tutupTolak" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-                    <form action="proses_verifikasi_absen.php" method="POST">
+                    <?php if (hak_saya($db, 'riwayat.ubah')): ?><form action="proses_verifikasi_absen.php" method="POST">
                         <?= csrf_field(); ?>
                         <input type="hidden" name="id_lapor" :value="tolakId">
                         <input type="hidden" name="npk"      :value="tolakNpk">
@@ -653,7 +655,7 @@ $query_string = http_build_query($query_params);
                                 Konfirmasi Tolak
                             </button>
                         </div>
-                    </form>
+                    </form><?php endif; ?>
                 </div>
             </div>
 

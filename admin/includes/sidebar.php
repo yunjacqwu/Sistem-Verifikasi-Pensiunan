@@ -1,5 +1,6 @@
 <?php
 // file: admin/includes/sidebar.php
+require_once __DIR__ . '/../../config/hak.php';
 
 // Query badge DULU sebelum array $menu
 try {
@@ -46,7 +47,7 @@ $menu = [
 
     <!-- Menu navigasi -->
     <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
-        <?php foreach ($menu as $file => $item): ?>
+        <?php foreach ($menu as $file => $item): if (!hak_boleh_berkas($db, $file)) continue; ?>
             <a href="<?= $file; ?>" class="<?= ($current_page === $file) ? $active_class : $inactive_class; ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <?= $item['icon']; ?>
