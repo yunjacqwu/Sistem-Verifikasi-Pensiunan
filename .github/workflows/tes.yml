@@ -1,0 +1,57 @@
+name: Tes keamanan dan sintaks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tes-php:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          # Password sementara untuk database tes di runner ini, bukan rahasia.
+          MARIADB_ROOT_PASSWORD: ci-root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      TEST_DB_DSN: mysql:host=127.0.0.1;port=3306;dbname=db_absensi_test;charset=utf8mb4
+      TEST_DB_USER: root
+      TEST_DB_PASS: ci-root
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, openssl
+
+      - name: Siapkan database tes
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot -pci-root -e "CREATE DATABASE IF NOT EXISTS db_absensi_test CHARACTER SET utf8mb4"
+          mysql -h 127.0.0.1 -P 3306 -uroot -pci-root db_absensi_test < database/test/setup_test_tabel_2fa.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot -pci-root db_absensi_test -e "CREATE TABLE IF NOT EXISTS login_attempts (id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, ip VARCHAR(45) NOT NULL, context VARCHAR(20) NOT NULL, attempts INT UNSIGNED NOT NULL DEFAULT 0, first_attempt INT UNSIGNED NOT NULL DEFAULT 0, locked_until INT UNSIGNED NOT NULL DEFAULT 0, UNIQUE KEY uniq_ip_context (ip, context)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+
+      - name: Tes TOTP
+        run: php tests/security/totp_test.php
+
+      - name: Tes rate limit
+        run: php tests/security/rate_limit_test.php
+
+      - name: Tes 2FA admin
+        run: php tests/security/admin_2fa_test.php
+
+  sintaks-js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Periksa sintaks semua skrip di static/js
+        run: |
+          for f in static/js/*.js; do node --check "$f" || exit 1; done

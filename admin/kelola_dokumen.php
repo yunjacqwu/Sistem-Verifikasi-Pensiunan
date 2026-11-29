@@ -318,7 +318,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Lihat Dokumen -->
-            <div x-show="modalDok" @keydown.escape.window="tutupDok" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalDok" @keydown.escape.window="tutupDok" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
                         <div>
@@ -369,7 +369,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Tolak -->
-            <div x-show="modalTolak" @keydown.escape.window="tutupTolak" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalTolak" @keydown.escape.window="tutupTolak" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
                     <form action="proses_verifikasi_dokumen.php" method="POST">
                         <?= csrf_field(); ?>

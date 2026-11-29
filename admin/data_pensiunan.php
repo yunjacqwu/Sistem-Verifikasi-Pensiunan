@@ -521,7 +521,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Detail -->
-            <div x-show="modalDetail" @keydown.escape.window="tutupDetail" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalDetail" @keydown.escape.window="tutupDetail" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col max-h-[90vh] border border-slate-200">
 
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
@@ -827,7 +827,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Alih Status Penerima -->
-            <div x-show="modalAlihStatus" @keydown.escape.window="tutupAlih" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[60] p-4 !mt-0" style="display:none;">
+            <div x-show="modalAlihStatus" @keydown.escape.window="tutupAlih" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[60] p-4 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 flex flex-col max-h-[90vh]">
 
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
@@ -937,7 +937,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Preview Dokumen (dari tab Berkas) -->
-            <div x-show="modalDok" @keydown.escape.window="tutupDok" class="fixed inset-0 bg-slate-900/80 flex items-center justify-center z-[60] p-4" style="display:none;">
+            <div x-show="modalDok" @keydown.escape.window="tutupDok" class="fixed inset-0 bg-slate-900/80 flex items-center justify-center z-[60] p-4" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
                         <div>
@@ -987,7 +987,7 @@ $query_string = http_build_query($query_params);
                 </div>
             </div>
             <!-- Modal Reset PIN -->
-            <div x-show="modalReset" @keydown.escape.window="tutupReset" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalReset" @keydown.escape.window="tutupReset" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
 
                     <!-- Tahap 1: konfirmasi -->
@@ -1050,7 +1050,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Nonaktifkan -->
-            <div x-show="modalNonaktif" @keydown.escape.window="tutupNonaktif" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalNonaktif" @keydown.escape.window="tutupNonaktif" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
                     <form action="proses_nonaktifkan_pensiunan.php" method="POST">
                         <?= csrf_field(); ?>
@@ -1081,7 +1081,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Tambah Pensiunan -->
-            <div x-show="modalTambah" @keydown.escape.window="tutupTambah" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalTambah" @keydown.escape.window="tutupTambah" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
                         <div>
