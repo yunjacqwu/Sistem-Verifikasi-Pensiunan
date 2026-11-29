@@ -1,0 +1,13 @@
+{
+  "name": "sikepen-tes-browser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tes browser untuk panel admin Sikepen",
+  "scripts": {
+    "test": "node admin_test.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  },
+  "license": "UNLICENSED"
+}

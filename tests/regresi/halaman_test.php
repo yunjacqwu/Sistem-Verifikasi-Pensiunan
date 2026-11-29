@@ -65,6 +65,17 @@ cek($script_src !== '', 'CSP punya script-src', $hasil);
 cek(!str_contains($script_src, "'unsafe-inline'"), 'script-src tanpa unsafe-inline', $hasil, $script_src);
 cek(!str_contains($script_src, 'https://'), 'script-src tanpa domain CDN', $hasil, $script_src);
 
+// 4b) F-08: setiap halaman unduhan admin wajib memeriksa sesi admin, dan ekspor Excel biasa tidak memuat PIN.
+foreach (glob("$root/admin/*.php") ?: [] as $f) {
+    $isi = file_get_contents($f);
+    if (!str_contains($isi, 'Content-Disposition') || str_contains($f, 'backup')) continue;
+    $rel = str_replace("$root/", '', $f);
+    cek(str_contains($isi, "isset(\$_SESSION['admin_logged_in'])"), "unduhan dibatasi sesi admin: $rel", $hasil);
+}
+cek(str_contains(file_get_contents("$root/admin/includes/topbar.php"), 'banner_2fa.php'), 'banner 2FA terpasang di topbar', $hasil);
+$excel = file_get_contents("$root/admin/export_excel.php");
+cek(!preg_match('/\bpin\b/i', $excel), 'export_excel.php tidak memuat PIN', $hasil);
+
 // 5) Halaman terproteksi redirect ke login saat belum masuk, dan selalu mengirim CSP.
 $ambil = function (string $url): array {
     $ctx = stream_context_create(['http' => ['method' => 'GET', 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 5]]);

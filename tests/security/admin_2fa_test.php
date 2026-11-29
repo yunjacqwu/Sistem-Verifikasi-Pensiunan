@@ -146,6 +146,19 @@ cek(hitung($db, "SELECT COUNT(*) FROM admin_perangkat_dipercaya WHERE admin_id =
 cek(hitung($db, "SELECT COUNT(*) FROM admin_kode_cadangan WHERE admin_id = :id", ['id' => $B]) === 8, 'reset admin A tidak menghapus kode admin B', $hasil);
 cek(hitung($db, "SELECT COUNT(*) FROM admin_perangkat_dipercaya WHERE admin_id = :id", ['id' => $B]) === 1, 'reset admin A tidak mencabut perangkat admin B', $hasil);
 
+// ---- masa tenggang 2FA ----
+$db->prepare("UPDATE admin_sistem SET totp_aktif = 0, totp_batas_pada = NULL WHERE id = :id")->execute(['id' => $A]);
+$t = admin_2fa_masa_tenggang($db, $A);
+cek($t['berlaku'] === true && $t['hari'] >= 29 && $t['hari'] <= 30 && $t['aktif'] === false, 'masa tenggang baru 30 hari', $hasil);
+$batas_1 = hitung($db, "SELECT UNIX_TIMESTAMP(totp_batas_pada) FROM admin_sistem WHERE id = :id", ['id' => $A]);
+admin_2fa_masa_tenggang($db, $A);
+cek(hitung($db, "SELECT UNIX_TIMESTAMP(totp_batas_pada) FROM admin_sistem WHERE id = :id", ['id' => $A]) === $batas_1, 'batas tidak diperpanjang saat dicek lagi', $hasil);
+$db->prepare("UPDATE admin_sistem SET totp_batas_pada = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE id = :id")->execute(['id' => $A]);
+$t = admin_2fa_masa_tenggang($db, $A);
+cek($t['berlaku'] === false && $t['hari'] === 0, 'masa tenggang habis setelah batas lewat', $hasil);
+$db->prepare("UPDATE admin_sistem SET totp_aktif = 1 WHERE id = :id")->execute(['id' => $A]);
+cek(admin_2fa_masa_tenggang($db, $A)['aktif'] === true, 'status aktif terbaca setelah 2FA didaftarkan', $hasil);
+
 bersihkan_admin($db, [$A, $B]);
 ob_end_clean();
 

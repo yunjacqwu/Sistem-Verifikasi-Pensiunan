@@ -32,3 +32,6 @@ CREATE TABLE IF NOT EXISTS admin_perangkat_dipercaya (
     INDEX idx_tes_perangkat_admin (admin_id),
     CONSTRAINT fk_tes_perangkat_admin FOREIGN KEY (admin_id) REFERENCES admin_sistem(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Kolom masa tenggang 2FA (sama dengan database/migration_2fa_tenggang.sql).
+ALTER TABLE admin_sistem ADD COLUMN IF NOT EXISTS totp_batas_pada DATETIME NULL;
