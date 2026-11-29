@@ -61,6 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (!$target) {
                 $pesan_error = 'Admin yang dipilih tidak ditemukan.';
+            } elseif ((int)($saya['totp_aktif'] ?? 0) !== 1) {
+                $pesan_error = 'Akun Anda belum mengaktifkan verifikasi dua langkah. Aktifkan dulu untuk mereset 2FA admin lain.';
             } elseif (!$password_ok || !$kode_ok) {
                 rate_limit_hit($db, $konteks, 5, 600);
                 $pesan_error = 'Password atau kode verifikasi tidak valid.';
@@ -94,7 +96,7 @@ $current_page = 'kelola_admin.php';
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/vendor/daisyui-4.12.10.full.min.css" integrity="sha384-yxrQVVFFRZdq4Z/YbeTDzSYbn1W6VnVonm2vAgnxtxUMehcccE4k2NufOz2tJnOe">
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/css/fonts.css">
     <script defer src="/absensi_pensiunan_dev/static/js/modal-focus.js"></script>
-    <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-3.14.1.min.js" integrity="sha384-l8f0VcPi/M1iHPv8egOnY/15TDwqgbOR1anMIJWvU6nLRgZVLTLSaNqi/TOoT5Fh"></script>
+    <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-csp-3.14.1.min.js" integrity="sha384-rCnzN/DdCU4dORuP99iqMm3OJPQKDUtMAjgeZ9nfqF9Fz4P/n4BGlOrtfsaiDNAL"></script>
 </head>
 <body class="bg-slate-100 font-sans antialiased text-slate-800">
 <div class="flex h-screen overflow-hidden">
@@ -146,7 +148,9 @@ $current_page = 'kelola_admin.php';
                 <p class="text-sm text-slate-500 mb-4">Perangkat yang dipilih "ingat perangkat ini" tidak akan diminta kode 2FA selama 7 hari. Cabut jika perangkat tidak lagi Anda pakai.</p>
                 <?php $daftar_perangkat = admin_perangkat_daftar($db, (int)$_SESSION['admin_id']); ?>
                 <?php if (!$daftar_perangkat): ?>
-                    <p class="text-sm text-slate-500 mb-4">Belum ada perangkat tepercaya.</p>
+                    <p class="text-sm text-slate-500 mb-4"><?= (int)$db->query("SELECT totp_aktif FROM admin_sistem WHERE id = " . (int)$_SESSION['admin_id'])->fetchColumn() === 1
+                        ? 'Belum ada perangkat tepercaya.'
+                        : 'Akun ini belum mengaktifkan verifikasi dua langkah, jadi belum ada perangkat tepercaya.'; ?></p>
                 <?php else: ?>
                     <ul class="divide-y divide-slate-200 mb-4">
                         <?php foreach ($daftar_perangkat as $p): ?>

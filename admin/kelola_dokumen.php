@@ -94,7 +94,7 @@ $query_string = http_build_query($query_params);
     <title>Kelola Dokumen - Admin</title>
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/css/app.css">
     <script src="/absensi_pensiunan_dev/static/js/kelola-dokumen.js"></script>
-    <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-3.14.1.min.js" integrity="sha384-l8f0VcPi/M1iHPv8egOnY/15TDwqgbOR1anMIJWvU6nLRgZVLTLSaNqi/TOoT5Fh"></script>
+    <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-csp-3.14.1.min.js" integrity="sha384-rCnzN/DdCU4dORuP99iqMm3OJPQKDUtMAjgeZ9nfqF9Fz4P/n4BGlOrtfsaiDNAL"></script>
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/css/fonts.css">
     <script defer src="/absensi_pensiunan_dev/static/js/modal-focus.js"></script>
 </head>
@@ -107,7 +107,7 @@ $query_string = http_build_query($query_params);
         <?php include 'includes/topbar.php'; ?>
 
         <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-6 space-y-5"
-              x-data="dokumenApp()">
+              x-data="dokumenApp">
 
             <?php if (isset($_GET['sukses'])): ?>
                 <div class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 p-4 rounded-r-xl font-medium">
@@ -249,7 +249,7 @@ $query_string = http_build_query($query_params);
                                         <div class="flex items-center justify-center gap-1">
 
                                             <!-- Lihat -->
-                                            <button @click="bukaDokumen('<?= $row['id']; ?>', '<?= htmlspecialchars($row['nama_plain'], ENT_QUOTES); ?>', '<?= $row['jns_dok']; ?>')"
+                                            <button @click="klikDokumen" data-id="<?= $row['id']; ?>" data-nama="<?= htmlspecialchars($row['nama_plain'], ENT_QUOTES); ?>" data-jenis="<?= htmlspecialchars($row['jns_dok'], ENT_QUOTES); ?>"
                                                     class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="Lihat Dokumen">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -275,7 +275,7 @@ $query_string = http_build_query($query_params);
                                             </form>
 
                                             <!-- Tolak -->
-                                            <button @click="bukaTolak('<?= $row['id']; ?>', <?= htmlspecialchars(json_encode($row['npk'], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); ?>)"
+                                            <button @click="klikTolak" data-id="<?= $row['id']; ?>" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
                                                     <?= $status === 'Ditolak' ? 'disabled' : ''; ?>
                                                     class="p-1.5 rounded-lg transition-colors
                                                     <?= $status === 'Ditolak' ? 'text-slate-300 cursor-not-allowed' : 'text-slate-500 hover:text-red-600 hover:bg-red-50'; ?>"
@@ -318,14 +318,14 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Lihat Dokumen -->
-            <div x-show="modalDok" @keydown.escape.window="modalDok = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalDok" @keydown.escape.window="tutupDok" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
                         <div>
-                            <h3 class="font-bold text-slate-800" x-text="dokNama + ' — ' + dokJenis"></h3>
+                            <h3 class="font-bold text-slate-800" x-text="judulDok"></h3>
                             <p class="text-xs text-slate-500 mt-0.5">Dokumen Terenkripsi</p>
                         </div>
-                        <button @click="modalDok = false" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
+                        <button @click="tutupDok" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
@@ -341,10 +341,10 @@ $query_string = http_build_query($query_params);
                                 <p class="text-sm">Mendekripsi dokumen...</p>
                             </div>
                         </template>
-                        <template x-if="!dokLoading && dokSrc">
+                        <template x-if="tampilGambarDok">
                             <img :src="dokSrc" class="max-w-full max-h-[60vh] object-contain rounded border border-slate-700 shadow-lg">
                         </template>
-                        <template x-if="!dokLoading && dokPdf">
+                        <template x-if="tampilPdfDok">
                             <div class="flex flex-col items-center gap-3 text-white text-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
@@ -354,14 +354,14 @@ $query_string = http_build_query($query_params);
                         </template>
                     </div>
                     <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-                        <a :href="'lihat_dokumen.php?id=' + dokId + '&mode=download'"
+                        <a :href="tautanUnduh"
                            class="text-blue-600 hover:text-blue-800 font-medium text-sm flex items-center gap-1">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
                             Unduh Dokumen
                         </a>
-                        <button @click="modalDok = false" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium">
+                        <button @click="tutupDok" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium">
                             Tutup
                         </button>
                     </div>
@@ -369,7 +369,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Tolak -->
-            <div x-show="modalTolak" @keydown.escape.window="modalTolak = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalTolak" @keydown.escape.window="tutupTolak" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
                     <form action="proses_verifikasi_dokumen.php" method="POST">
                         <?= csrf_field(); ?>
@@ -393,19 +393,17 @@ $query_string = http_build_query($query_params);
                             ];
                             foreach ($preset_dok as $p):
                             ?>
-                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-colors"
-                                   :class="catatanFinal === '<?= addslashes($p); ?>' ? 'border-blue-500 bg-blue-50' : ''">
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 [&:has(:checked)]:border-blue-500 [&:has(:checked)]:bg-blue-50 transition-colors">
                                 <input type="radio" name="catatan_radio" value="<?= htmlspecialchars($p); ?>"
-                                       @change="catatanFinal = $event.target.value; customCatatan = false"
+                                       @change="pilihAlasan"
                                        class="accent-blue-600">
                                 <span class="text-sm text-slate-700"><?= htmlspecialchars($p); ?></span>
                             </label>
                             <?php endforeach; ?>
 
-                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-colors"
-                                   :class="customCatatan ? 'border-blue-500 bg-blue-50' : ''">
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 [&:has(:checked)]:border-blue-500 [&:has(:checked)]:bg-blue-50 transition-colors">
                                 <input type="radio" name="catatan_radio" value="custom"
-                                       @change="customCatatan = true; catatanFinal = ''"
+                                       @change="pilihAlasanSendiri"
                                        class="accent-blue-600">
                                 <span class="text-sm text-slate-700">Tulis alasan sendiri...</span>
                             </label>
@@ -418,13 +416,13 @@ $query_string = http_build_query($query_params);
                         </div>
 
                         <div class="flex gap-3 mt-6">
-                            <button type="button" @click="modalTolak = false"
+                            <button type="button" @click="tutupTolak"
                                     class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
                                 Batal
                             </button>
                             <button type="submit"
-                                    :disabled="!catatanFinal"
-                                    :class="!catatanFinal ? 'bg-slate-300 text-slate-700 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white'"
+                                    :disabled="catatanKosong"
+                                    :class="kelasKirimTolak"
                                     class="flex-1 py-2.5 rounded-xl font-bold text-sm transition-colors">
                                 Konfirmasi Tolak
                             </button>

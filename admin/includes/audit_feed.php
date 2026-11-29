@@ -31,10 +31,10 @@
                     </div>
 
                     <?php foreach ($group_events as $e): ?>
-                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden w-full" x-data="{ open: false }">
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden w-full" x-data="auditItem">
 
                         <div class="px-4 py-3 flex items-center gap-3 <?= $e['has_detail'] ? 'cursor-pointer hover:bg-slate-50' : ''; ?> transition-colors"
-                            <?= $e['has_detail'] ? '@click="open = !open"' : ''; ?>>
+                            <?= $e['has_detail'] ? '@click="toggle"' : ''; ?>>
 
                             <!-- Icon -->
                             <div class="h-10 w-10 rounded-full flex items-center justify-center bg-<?= $e['color']; ?>-100 text-<?= $e['color']; ?>-600 flex-shrink-0">
@@ -65,7 +65,7 @@
 
                             <!-- Chevron -->
                             <?php if ($e['has_detail']): ?>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500 flex-shrink-0 ml-auto transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500 flex-shrink-0 ml-auto transition-transform" :class="putarIkon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                                 </svg>
                             <?php endif; ?>

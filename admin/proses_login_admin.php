@@ -49,6 +49,12 @@ try {
         header('Location: dashboard.php');
         exit;
     }
+    // Belum punya 2FA: masuk tanpa kode hanya selama masa tenggang. Setelah itu wajib daftar.
+    if ((int)$admin['totp_aktif'] === 0 && admin_2fa_masa_tenggang($db, (int)$admin['id'])['berlaku']) {
+        admin_2fa_selesai_login($db, $admin, 'Login tanpa 2FA (masa tenggang)');
+        header('Location: dashboard.php');
+        exit;
+    }
     // 2FA wajib: sesi admin aktif hanya setelah kode TOTP atau kode cadangan benar.
     session_regenerate_id(true);
     $_SESSION['admin_2fa_tunggu'] = [

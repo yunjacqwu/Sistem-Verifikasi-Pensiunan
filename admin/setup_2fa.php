@@ -9,7 +9,15 @@ require_once '../config/totp.php';
 require_once '../config/admin_2fa.php';
 
 $tunggu = $_SESSION['admin_2fa_tunggu'] ?? null;
-if (!$tunggu || (int)$tunggu['aktif'] !== 0 || time() - (int)$tunggu['waktu'] > 300) {
+// Admin yang sudah masuk (masa tenggang) mendaftar dari panel, tanpa login ulang.
+$dari_panel = $tunggu === null && !empty($_SESSION['admin_logged_in']);
+if ($dari_panel) {
+    $tunggu = ['id' => (int)$_SESSION['admin_id'], 'username' => $_SESSION['admin_username'], 'aktif' => 0, 'waktu' => time()];
+    if (admin_2fa_masa_tenggang($db, $tunggu['id'])['aktif']) {
+        header('Location: dashboard.php');
+        exit;
+    }
+} elseif (!$tunggu || (int)$tunggu['aktif'] !== 0 || time() - (int)$tunggu['waktu'] > 300) {
     unset($_SESSION['admin_2fa_tunggu'], $_SESSION['admin_2fa_rahasia'], $_SESSION['admin_2fa_kode_baru']);
     header('Location: login.php');
     exit;
@@ -32,6 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selesai'])) {
         header('Location: login.php');
         exit;
     }
+    if ($dari_panel) {
+        unset($_SESSION['admin_2fa_kode_baru']);
+        header('Location: dashboard.php');
+        exit;
+    }
     admin_2fa_selesai_login($db, $admin);
     header('Location: dashboard.php');
     exit;
@@ -52,6 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kode'])) {
                 admin_2fa_simpan_rahasia($db, (int)$tunggu['id'], $tunggu['username'], $_SESSION['admin_2fa_rahasia'], $langkah);
                 $_SESSION['admin_2fa_kode_baru'] = admin_2fa_buat_kode_cadangan($db, (int)$tunggu['id']);
                 unset($_SESSION['admin_2fa_rahasia']);
+                audit_tulis($db, null, 'admin_sistem', 'aktifkan_2fa', null, 'Aktifkan 2FA', $tunggu['username']);
                 rate_limit_reset($db, $konteks);
                 header('Location: setup_2fa.php');
                 exit;
