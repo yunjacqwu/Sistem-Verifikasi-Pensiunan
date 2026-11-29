@@ -35,3 +35,6 @@ CREATE TABLE IF NOT EXISTS admin_perangkat_dipercaya (
 
 -- Kolom masa tenggang 2FA (sama dengan database/migration_2fa_tenggang.sql).
 ALTER TABLE admin_sistem ADD COLUMN IF NOT EXISTS totp_batas_pada DATETIME NULL;
+
+-- Kolom password untuk tes verifikasi aksi super admin.
+ALTER TABLE admin_sistem ADD COLUMN IF NOT EXISTS pass_hash VARCHAR(255) NULL;
