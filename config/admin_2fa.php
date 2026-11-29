@@ -142,6 +142,23 @@ function admin_perangkat_cabut(PDO $db, int $admin_id, int $perangkat_id): bool 
     return $st->rowCount() > 0;
 }
 
+// Masa tenggang 2FA. Batas dibuat saat pertama kali dicek untuk admin yang belum mendaftar.
+// Mengembalikan: aktif (sudah mendaftar), berlaku (batas belum lewat), hari (sisa hari, minimal 0).
+const ADMIN_2FA_TENGGANG_HARI = 30;
+
+function admin_2fa_masa_tenggang(PDO $db, int $admin_id): array {
+    $db->prepare("UPDATE admin_sistem SET totp_batas_pada = DATE_ADD(NOW(), INTERVAL " . (int)ADMIN_2FA_TENGGANG_HARI . " DAY) WHERE id = :id AND totp_aktif = 0 AND totp_batas_pada IS NULL")
+       ->execute(['id' => $admin_id]);
+    $st = $db->prepare("SELECT totp_aktif, totp_batas_pada > NOW() AS berlaku, CEIL(TIMESTAMPDIFF(SECOND, NOW(), totp_batas_pada) / 86400) AS hari FROM admin_sistem WHERE id = :id");
+    $st->execute(['id' => $admin_id]);
+    $r = $st->fetch(PDO::FETCH_ASSOC);
+    return [
+        'aktif'   => (int)$r['totp_aktif'] === 1,
+        'berlaku' => (bool)$r['berlaku'],
+        'hari'    => max(0, (int)$r['hari']),
+    ];
+}
+
 // Mencabut semua perangkat tepercaya milik admin.
 function admin_perangkat_cabut_semua(PDO $db, int $admin_id): void {
     $db->prepare("DELETE FROM admin_perangkat_dipercaya WHERE admin_id = :id")->execute(['id' => $admin_id]);
