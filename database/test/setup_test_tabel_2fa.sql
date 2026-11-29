@@ -38,3 +38,14 @@ ALTER TABLE admin_sistem ADD COLUMN IF NOT EXISTS totp_batas_pada DATETIME NULL;
 
 -- Kolom password untuk tes verifikasi aksi super admin.
 ALTER TABLE admin_sistem ADD COLUMN IF NOT EXISTS pass_hash VARCHAR(255) NULL;
+
+-- Tabel hak akses admin (sama dengan database/migration_hak_admin.sql).
+CREATE TABLE IF NOT EXISTS admin_hak (
+  admin_id INT NOT NULL,
+  hak VARCHAR(40) NOT NULL,
+  PRIMARY KEY (admin_id, hak),
+  CONSTRAINT fk_tes_hak_admin FOREIGN KEY (admin_id) REFERENCES admin_sistem(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Kolom peran untuk tes hak akses (sama dengan database/migration_peran_admin.sql).
+ALTER TABLE admin_sistem ADD COLUMN IF NOT EXISTS peran VARCHAR(10) NOT NULL DEFAULT 'admin';
