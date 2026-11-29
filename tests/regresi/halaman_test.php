@@ -73,6 +73,44 @@ foreach (glob("$root/admin/*.php") ?: [] as $f) {
     cek(str_contains($isi, "isset(\$_SESSION['admin_logged_in'])"), "unduhan dibatasi sesi admin: $rel", $hasil);
 }
 cek(str_contains(file_get_contents("$root/admin/includes/topbar.php"), 'banner_2fa.php'), 'banner 2FA terpasang di topbar', $hasil);
+// 4c) B7: atribut Alpine hanya memakai jalur properti, metode, atau 'item in daftar' (build CSP, tanpa eval).
+$atribut_alpine = '~(?<![\w-])((?:x-[\w:.-]+|@[\w.-]+|:[\w-]+))\s*=\s*"([^"]*)"~';
+$pola_sederhana = '~^!?\s*[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$|^[A-Za-z_$][\w$]*\s+in\s+[A-Za-z_$][\w$.]*$~';
+$tidak_didukung = [];
+foreach ($halaman as $f) {
+    $isi = file_get_contents($f);
+    preg_match_all($atribut_alpine, $isi, $m, PREG_SET_ORDER);
+    foreach ($m as $x) {
+        if ($x[1] === 'x-data' || str_contains($x[2], '<?') || str_contains($x[2], '="')) continue;
+        if (!preg_match($pola_sederhana, trim($x[2])) && !preg_match('~^[a-z]+(\.[a-z]+)*$~', trim($x[2]))) {
+            $tidak_didukung[] = str_replace("$root/", '', $f) . ' ' . $x[1] . '="' . substr($x[2], 0, 50) . '"';
+        }
+    }
+}
+cek(!$tidak_didukung, 'atribut Alpine kompatibel dengan build CSP', $hasil, implode(' | ', array_slice($tidak_didukung, 0, 3)));
+
+// 4d) Tidak ada x-data memakai pemanggilan atau objek literal (build CSP mewajibkan nama komponen).
+$x_data_salah = [];
+foreach ($halaman as $f) {
+    preg_match_all('~x-data="([^"]*)"~', file_get_contents($f), $m);
+    foreach ($m[1] as $nilai) {
+        if (!preg_match('~^[A-Za-z_$][\w$]*$~', $nilai)) $x_data_salah[] = str_replace("$root/", '', $f) . " x-data=\"$nilai\"";
+    }
+}
+cek(!$x_data_salah, 'x-data hanya nama komponen terdaftar', $hasil, implode(' | ', $x_data_salah));
+
+// 4e) Setiap nama x-data terdaftar di skrip (Alpine.data) sebelum Alpine berjalan.
+$skrip_js = implode("
+", array_map('file_get_contents', glob("$root/static/js/*.js") ?: []));
+$tanpa_daftar = [];
+foreach ($halaman as $f) {
+    preg_match_all('~x-data="([A-Za-z_$][\w$]*)"~', file_get_contents($f), $m);
+    foreach (array_unique($m[1]) as $nama) {
+        if (!str_contains($skrip_js, "Alpine.data('$nama'")) $tanpa_daftar[] = $nama;
+    }
+}
+cek(!$tanpa_daftar, 'setiap x-data terdaftar di Alpine.data', $hasil, implode(', ', $tanpa_daftar));
+
 $excel = file_get_contents("$root/admin/export_excel.php");
 cek(!preg_match('/\bpin\b/i', $excel), 'export_excel.php tidak memuat PIN', $hasil);
 

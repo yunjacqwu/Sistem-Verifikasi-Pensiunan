@@ -258,7 +258,7 @@ $query_string = http_build_query($query_params);
     <title>Data Pensiunan - Admin</title>
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/css/app.css">
     <script src="/absensi_pensiunan_dev/static/js/data-pensiunan.js"></script>
-    <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-3.14.1.min.js" integrity="sha384-l8f0VcPi/M1iHPv8egOnY/15TDwqgbOR1anMIJWvU6nLRgZVLTLSaNqi/TOoT5Fh"></script>
+    <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-csp-3.14.1.min.js" integrity="sha384-rCnzN/DdCU4dORuP99iqMm3OJPQKDUtMAjgeZ9nfqF9Fz4P/n4BGlOrtfsaiDNAL"></script>
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/css/fonts.css">
     <script defer src="/absensi_pensiunan_dev/static/js/modal-focus.js"></script>
 </head>
@@ -271,7 +271,7 @@ $query_string = http_build_query($query_params);
         <?php include 'includes/topbar.php'; ?>
 
         <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-6 space-y-5"
-              x-data="pensiunanApp()">
+              x-data="pensiunanApp">
 
             <?php if (isset($_GET['error'])): ?>
                 <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r-xl font-medium">
@@ -303,7 +303,7 @@ $query_string = http_build_query($query_params);
                         </svg>
                         Export Excel (.xls)
                     </a>
-                    <button @click="modalTambah = true"
+                    <button @click="atur" data-kolom="modalTambah" data-nilai="true"
                             class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
@@ -458,7 +458,7 @@ $query_string = http_build_query($query_params);
                                         <div class="flex items-center justify-center gap-1">
 
                                             <!-- Detail -->
-                                            <button @click="bukaDetail(<?= htmlspecialchars(json_encode($row['npk']), ENT_QUOTES); ?>)"
+                                            <button @click="klikDetail" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
                                                     class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="Detail">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -467,7 +467,7 @@ $query_string = http_build_query($query_params);
                                             </button>
 
                                             <!-- Reset PIN -->
-                                            <button @click="bukaResetPin(<?= htmlspecialchars(json_encode($row['npk'], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); ?>)"
+                                            <button @click="klikResetPin" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
                                                     class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Reset PIN">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -475,7 +475,7 @@ $query_string = http_build_query($query_params);
                                             </button>
 
                                             <!-- Nonaktifkan -->
-                                            <button @click="bukaNonaktif(<?= htmlspecialchars(json_encode($row['npk'], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); ?>,'<?= $row['status']; ?>')"
+                                            <button @click="klikNonaktif" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>" data-status="<?= htmlspecialchars($row['status'], ENT_QUOTES); ?>"
                                                     class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
                                                     title="<?= $row['status'] === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'; ?>">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -521,15 +521,15 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Detail -->
-            <div x-show="modalDetail" @keydown.escape.window="modalDetail = false; editMode = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalDetail" @keydown.escape.window="tutupDetail" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col max-h-[90vh] border border-slate-200">
 
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
                         <div>
                             <h3 class="font-bold text-slate-800 text-xl">Profil Pensiunan</h3>
-                            <p class="text-sm text-slate-500 font-mono" x-text="'NPK: ' + aktif.npk"></p>
+                            <p class="text-sm text-slate-500 font-mono" x-text="teksNpkDetail"></p>
                         </div>
-                        <button @click="modalDetail = false"
+                        <button @click="tutupDetail"
                                 class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500 transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -539,18 +539,18 @@ $query_string = http_build_query($query_params);
 
                     <!-- Tab -->
                     <div class="flex border-b border-slate-200 bg-slate-50 px-6 gap-1">
-                        <button @click="tab = 'identitas'"
-                                :class="tab==='identitas' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-500'"
+                        <button @click="atur" data-kolom="tab" data-nilai="identitas"
+                                :class="kelasTabIdentitas"
                                 class="py-3 px-4 border-b-2 text-sm transition-all">
                             Data Diri
                         </button>
-                        <button @click="tab = 'berkas'"
-                                :class="tab==='berkas' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-500'"
+                        <button @click="atur" data-kolom="tab" data-nilai="berkas"
+                                :class="kelasTabBerkas"
                                 class="py-3 px-4 border-b-2 text-sm transition-all">
                             Berkas (KTP/KK)
                         </button>
-                        <button @click="tab = 'riwayat'"
-                                :class="tab==='riwayat' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-500'"
+                        <button @click="atur" data-kolom="tab" data-nilai="riwayat"
+                                :class="kelasTabRiwayat"
                                 class="py-3 px-4 border-b-2 text-sm transition-all">
                             Riwayat Lapor Diri
                         </button>
@@ -559,19 +559,19 @@ $query_string = http_build_query($query_params);
                     <div class="p-6 overflow-y-auto flex-1">
 
                         <!-- Tab Identitas -->
-                        <div x-show="tab === 'identitas'">
+                        <div x-show="tabIdentitas">
                             <form action="proses_edit_pensiunan.php" method="POST" class="space-y-5">
                                 <?= csrf_field(); ?>
                                 <input type="hidden" name="npk" :value="aktif.npk">
 
                                 <div class="flex justify-end">
-                                    <button type="button" @click="editMode = !editMode"
-                                            :class="editMode ? 'bg-amber-500 hover:bg-amber-600' : 'bg-slate-600 hover:bg-slate-700'"
+                                    <button type="button" @click="toggleEdit"
+                                            :class="kelasTombolEdit"
                                             class="text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
-                                        <span x-text="editMode ? 'Batal Edit' : 'Edit Data'"></span>
+                                        <span x-text="teksTombolEdit"></span>
                                     </button>
                                 </div>
 
@@ -593,12 +593,12 @@ $query_string = http_build_query($query_params);
                                         <?php foreach ($fields_identitas as $f): ?>
                                         <div <?= ($f['name'] === 'nama_lengkap' || $f['name'] === 'alamat') ? 'class="md:col-span-2"' : ''; ?>>
                                             <label class="text-xs text-slate-500 font-semibold block mb-1"><?= $f['label']; ?></label>
-                                            <span x-show="!editMode" x-text="aktif.<?= $f['key']; ?> || '—'" class="text-slate-800 block py-1 text-sm"></span>
+                                            <span x-show="bukanEdit" x-text="aktif.<?= $f['key']; ?>_t" class="text-slate-800 block py-1 text-sm"></span>
                                             <?php if ($f['type'] === 'select_jk'): ?>
                                                 <select x-show="editMode" name="<?= $f['name']; ?>" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                                                     <option value="">— Pilih —</option>
-                                                    <option value="L" :selected="aktif.jk === 'L'">Laki-laki</option>
-                                                    <option value="P" :selected="aktif.jk === 'P'">Perempuan</option>
+                                                    <option value="L" :selected="terpilihLaki">Laki-laki</option>
+                                                    <option value="P" :selected="terpilihPerempuan">Perempuan</option>
                                                 </select>
                                             <?php else: ?>
                                                 <input x-show="editMode" type="<?= $f['type']; ?>" name="<?= $f['name']; ?>"
@@ -610,19 +610,19 @@ $query_string = http_build_query($query_params);
                                         <?php endforeach; ?>
                                         <div class="md:col-span-2">
                                             <label class="text-xs text-slate-500 font-semibold block mb-1">Alamat</label>
-                                            <span x-show="!editMode" x-text="aktif.alamat_plain || '—'" class="text-slate-800 block py-1 text-sm"></span>
+                                            <span x-show="bukanEdit" x-text="aktif.alamat_plain_t" class="text-slate-800 block py-1 text-sm"></span>
                                             <textarea x-show="editMode" name="alamat" rows="2"
                                                       class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white"
                                                       x-text="aktif.alamat_plain"></textarea>
                                         </div>
                                         <!-- Nama Pensiunan Asli — hanya tampil jika sudah pernah alih status -->
-                                        <template x-if="aktif.jns_penerima && aktif.jns_penerima !== 'Pensiunan Asli'">
+                                        <template x-if="adaPenerimaAsli">
                                             <div class="md:col-span-2">
                                                 <label class="text-xs text-slate-500 font-semibold block mb-1">
                                                     Nama Pensiunan Asli
                                                 </label>
                                                 <div class="flex items-center gap-2">
-                                                    <span x-text="aktif.nama_penerima_asli || '—'"
+                                                    <span x-text="aktif.nama_penerima_asli_t"
                                                         class="text-slate-800 block py-1 text-sm flex-1"></span>
                                                     <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">
                                                         Read-only
@@ -643,29 +643,29 @@ $query_string = http_build_query($query_params);
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
                                         <div>
                                             <label class="text-xs text-slate-500 font-semibold block mb-1">Tanggal Masuk</label>
-                                            <span x-show="!editMode" x-text="aktif.tgl_msk_fmt || '—'" class="text-slate-800 block py-1 text-sm"></span>
+                                            <span x-show="bukanEdit" x-text="aktif.tgl_msk_fmt_t" class="text-slate-800 block py-1 text-sm"></span>
                                             <input x-show="editMode" type="date" name="tanggal_masuk" :value="aktif.tgl_msk"
                                                    class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                                         </div>
                                         <div>
                                             <label class="text-xs text-slate-500 font-semibold block mb-1">Tanggal Pensiun</label>
-                                            <span x-show="!editMode" x-text="aktif.tgl_psn_fmt || '—'" class="text-slate-800 block py-1 text-sm"></span>
+                                            <span x-show="bukanEdit" x-text="aktif.tgl_psn_fmt_t" class="text-slate-800 block py-1 text-sm"></span>
                                             <input x-show="editMode" type="date" name="tanggal_pensiun" :value="aktif.tgl_psn"
                                                    class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                                         </div>
                                         <div>
                                             <label class="text-xs text-slate-500 font-semibold block mb-1">Jenis Manfaat</label>
-                                            <span x-show="!editMode" x-text="aktif.jns_mnft || '—'" class="text-slate-800 block py-1 text-sm"></span>
+                                            <span x-show="bukanEdit" x-text="aktif.jns_mnft_t" class="text-slate-800 block py-1 text-sm"></span>
                                             <input x-show="editMode" type="text" name="jenis_manfaat_pensiun" :value="aktif.jns_mnft"
                                                    class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                                         </div>
                                         <div>
                                             <label class="text-xs text-slate-500 font-semibold block mb-1">Status</label>
-                                            <span x-show="!editMode" x-text="aktif.status" class="font-bold text-blue-700 block py-1 text-sm"></span>
+                                            <span x-show="bukanEdit" x-text="aktif.status" class="font-bold text-blue-700 block py-1 text-sm"></span>
                                             <select x-show="editMode" name="status_pensiun" required
                                                     class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                                                <option value="Aktif"       :selected="aktif.status === 'Aktif'">Aktif</option>
-                                                <option value="Tidak Aktif" :selected="aktif.status === 'Tidak Aktif'">Tidak Aktif</option>
+                                                <option value="Aktif"       :selected="terpilihAktif">Aktif</option>
+                                                <option value="Tidak Aktif" :selected="terpilihTidakAktif">Tidak Aktif</option>
                                             </select>
                                         </div>
                                     </div>
@@ -684,13 +684,13 @@ $query_string = http_build_query($query_params);
                         </div>
 
                         <!-- Tab Berkas -->
-                        <div x-show="tab === 'berkas'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <template x-for="jenis in ['KTP','KK']" :key="jenis">
+                        <div x-show="tabBerkas" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <template x-for="dok in daftarDokumen" :key="dok.jenis">
                                 <div class="border border-slate-200 rounded-xl p-4 flex flex-col items-center bg-slate-50">
                                     <p class="text-sm font-bold text-slate-700 mb-3"
-                                    x-text="jenis === 'KTP' ? 'Kartu Tanda Penduduk' : 'Kartu Keluarga'"></p>
+                                    x-text="dok.nama"></p>
 
-                                    <template x-if="dokumenMap[aktif.npk]?.[jenis]">
+                                    <template x-if="dok.ada">
                                         <div class="w-full flex flex-col items-center gap-3">
                                             <div class="w-full h-32 flex flex-col items-center justify-center border border-slate-200 rounded-lg bg-white text-slate-500">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -700,21 +700,17 @@ $query_string = http_build_query($query_params);
                                             </div>
 
                                             <span class="text-xs font-bold px-3 py-1 rounded-full"
-                                                :class="{
-                                                    'bg-emerald-100 text-emerald-700': dokumenMap[aktif.npk][jenis].status === 'Disetujui',
-                                                    'bg-red-100 text-red-700': dokumenMap[aktif.npk][jenis].status === 'Ditolak',
-                                                    'bg-amber-100 text-amber-800': dokumenMap[aktif.npk][jenis].status === 'Menunggu Verifikasi'
-                                                }"
-                                                x-text="dokumenMap[aktif.npk][jenis].status"></span>
+                                                :class="dok.kelasStatus"
+                                                x-text="dok.status"></span>
 
-                                            <button @click="bukaDokumen(dokumenMap[aktif.npk][jenis].id, aktif.nama_plain, jenis)"
+                                            <button @click="klikDokumen" :data-id="dok.id" :data-jenis="dok.jenis"
                                                     class="text-xs bg-blue-100 text-blue-700 font-bold px-3 py-1.5 rounded-full border border-blue-200 hover:bg-blue-200 transition-colors">
                                                 Lihat Dokumen
                                             </button>
                                         </div>
                                     </template>
 
-                                    <template x-if="!dokumenMap[aktif.npk]?.[jenis]">
+                                    <template x-if="dok.kosong">
                                         <div class="w-full flex flex-col items-center gap-3">
                                             <div class="w-full h-32 flex flex-col items-center justify-center border border-dashed border-slate-300 rounded-lg bg-white text-slate-500">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-300 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -731,31 +727,31 @@ $query_string = http_build_query($query_params);
                         </div>
 
                         <!-- Tab Riwayat Lapor Diri -->
-                        <div x-show="tab === 'riwayat'">
+                        <div x-show="tabRiwayat">
 
                             <div class="space-y-4">
-                                <template x-for="tahun in tahunRange" :key="tahun">
+                                <template x-for="t in rincianRiwayat" :key="t.tahun">
                                     <div class="border border-slate-200 rounded-xl overflow-hidden">
 
                                         <!-- Header tahun -->
                                         <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
-                                            <span class="font-bold text-slate-700 text-sm" x-text="tahun"></span>
+                                            <span class="font-bold text-slate-700 text-sm" x-text="t.tahun"></span>
                                             <span class="text-xs text-slate-500">
-                                                <span x-text="Object.keys(riwayatLapor[aktif.npk]?.[tahun] || {}).length"></span>/4 laporan
+                                                <span x-text="t.jumlah"></span>/4 laporan
                                             </span>
                                         </div>
 
                                         <!-- Grid 4 kuartal -->
                                         <div class="grid grid-cols-4 divide-x divide-slate-200">
-                                            <template x-for="q in ['Q1','Q2','Q3','Q4']" :key="q">
+                                            <template x-for="b in t.kuartal" :key="b.q">
                                                 <div class="p-3 flex flex-col items-center gap-2">
 
-                                                    <span class="text-xs font-bold text-slate-500" x-text="q"></span>
+                                                    <span class="text-xs font-bold text-slate-500" x-text="b.q"></span>
                                                     <span class="text-xs text-slate-500 text-center leading-tight"
-                                                        x-text="q === 'Q1' ? 'Jan–Mar' : q === 'Q2' ? 'Apr–Jun' : q === 'Q3' ? 'Jul–Sep' : 'Okt–Des'">
+                                                        x-text="b.label">
                                                     </span>
 
-                                                    <template x-if="riwayatLapor[aktif.npk]?.[tahun]?.[q] === 'Disetujui'">
+                                                    <template x-if="b.disetujui">
                                                         <div class="flex flex-col items-center gap-1">
                                                             <div class="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
@@ -766,7 +762,7 @@ $query_string = http_build_query($query_params);
                                                         </div>
                                                     </template>
 
-                                                    <template x-if="riwayatLapor[aktif.npk]?.[tahun]?.[q] === 'Menunggu Verifikasi'">
+                                                    <template x-if="b.menunggu">
                                                         <div class="flex flex-col items-center gap-1">
                                                             <div class="h-8 w-8 rounded-full bg-amber-100 flex items-center justify-center">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
@@ -777,7 +773,7 @@ $query_string = http_build_query($query_params);
                                                         </div>
                                                     </template>
 
-                                                    <template x-if="riwayatLapor[aktif.npk]?.[tahun]?.[q] === 'Ditolak'">
+                                                    <template x-if="b.ditolak">
                                                         <div class="flex flex-col items-center gap-1">
                                                             <div class="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-500" viewBox="0 0 20 20" fill="currentColor">
@@ -788,7 +784,7 @@ $query_string = http_build_query($query_params);
                                                         </div>
                                                     </template>
 
-                                                    <template x-if="!riwayatLapor[aktif.npk]?.[tahun]?.[q]">
+                                                    <template x-if="b.kosong">
                                                         <div class="flex flex-col items-center gap-1">
                                                             <div class="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -813,16 +809,16 @@ $query_string = http_build_query($query_params);
 
                     <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center rounded-b-2xl">
                         <!-- Tombol Alih Status — hanya tampil di tab identitas -->
-                        <button x-show="tab === 'identitas'"
-                                @click="bukaAlihStatus(aktif.npk, aktif.nama_plain)"
+                        <button x-show="tabIdentitas"
+                                @click="klikAlihStatus"
                                 class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
                             </svg>
                             Alih Status Penerima
                         </button>
-                        <div x-show="tab !== 'identitas'"></div>
-                        <button @click="modalDetail = false; editMode = false"
+                        <div x-show="tabBukanIdentitas"></div>
+                        <button @click="tutupDetail"
                                 class="bg-slate-700 hover:bg-slate-800 text-white px-5 py-2 rounded-lg font-medium text-sm">
                             Tutup
                         </button>
@@ -831,15 +827,15 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Alih Status Penerima -->
-            <div x-show="modalAlihStatus" @keydown.escape.window="modalAlihStatus = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[60] p-4 !mt-0" style="display:none;">
+            <div x-show="modalAlihStatus" @keydown.escape.window="tutupAlih" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[60] p-4 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 flex flex-col max-h-[90vh]">
 
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
                         <div>
                             <h3 class="font-bold text-slate-800 text-lg">Alih Status Penerima</h3>
-                            <p class="text-xs text-slate-500 font-mono mt-0.5" x-text="'NPK: ' + alihNpk + ' — ' + alihNama"></p>
+                            <p class="text-xs text-slate-500 font-mono mt-0.5" x-text="teksNpkAlih"></p>
                         </div>
-                        <button @click="modalAlihStatus = false" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
+                        <button @click="tutupAlih" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
@@ -886,7 +882,7 @@ $query_string = http_build_query($query_params);
                             <div>
                                 <label class="text-xs font-bold text-slate-600 block mb-1.5">Tanggal Lahir Penerima <span class="text-red-500">*</span></label>
                                 <input type="date" name="tgl_lhr_baru" required
-                                    @change="hitungUmur($event.target.value)"
+                                    @change="hitungUmurDariInput"
                                     class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-amber-500">
                                 <!-- Validasi umur untuk penerima Anak -->
                                 <p x-show="alihValidasiUmur" x-text="alihValidasiUmur" class="text-xs text-red-500 mt-1"></p>
@@ -925,13 +921,13 @@ $query_string = http_build_query($query_params);
                         </div>
 
                         <div class="flex gap-3 pt-2">
-                            <button type="button" @click="modalAlihStatus = false"
+                            <button type="button" @click="tutupAlih"
                                     class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
                                 Batal
                             </button>
                             <button type="submit"
-                                    :disabled="!alihJenisPenerima || !!alihValidasiUmur"
-                                    :class="(!alihJenisPenerima || !!alihValidasiUmur) ? 'bg-slate-300 text-slate-700 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-600 text-white'"
+                                    :disabled="alihTidakValid"
+                                    :class="kelasTombolAlih"
                                     class="flex-1 py-2.5 rounded-xl font-bold text-sm transition-colors">
                                 Konfirmasi Alih Status
                             </button>
@@ -941,14 +937,14 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Preview Dokumen (dari tab Berkas) -->
-            <div x-show="modalDok" @keydown.escape.window="modalDok = false" class="fixed inset-0 bg-slate-900/80 flex items-center justify-center z-[60] p-4" style="display:none;">
+            <div x-show="modalDok" @keydown.escape.window="tutupDok" class="fixed inset-0 bg-slate-900/80 flex items-center justify-center z-[60] p-4" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
                         <div>
-                            <h3 class="font-bold text-slate-800" x-text="dokNama + ' — ' + dokJenis"></h3>
+                            <h3 class="font-bold text-slate-800" x-text="judulDok"></h3>
                             <p class="text-xs text-slate-500 mt-0.5">Dokumen Terenkripsi</p>
                         </div>
-                        <button @click="modalDok = false" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
+                        <button @click="tutupDok" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
@@ -964,10 +960,10 @@ $query_string = http_build_query($query_params);
                                 <p class="text-sm">Mendekripsi dokumen...</p>
                             </div>
                         </template>
-                        <template x-if="!dokLoading && dokSrc">
+                        <template x-if="tampilGambarDok">
                             <img :src="dokSrc" class="max-w-full max-h-[60vh] object-contain rounded border border-slate-700 shadow-lg">
                         </template>
-                        <template x-if="!dokLoading && dokPdf">
+                        <template x-if="tampilPdfDok">
                             <div class="flex flex-col items-center gap-3 text-white text-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
@@ -977,25 +973,25 @@ $query_string = http_build_query($query_params);
                         </template>
                     </div>
                     <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-                        <a :href="'lihat_dokumen.php?id=' + dokId + '&mode=download'"
+                        <a :href="tautanDok"
                         class="text-blue-600 hover:text-blue-800 font-medium text-sm flex items-center gap-1">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
                             Unduh Dokumen
                         </a>
-                        <button @click="modalDok = false" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium">
+                        <button @click="tutupDok" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium">
                             Tutup
                         </button>
                     </div>
                 </div>
             </div>
             <!-- Modal Reset PIN -->
-            <div x-show="modalReset" x-effect="if (!modalReset) { resetPinHasil = ''; resetPinError = ''; }" @keydown.escape.window="modalReset = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalReset" @keydown.escape.window="tutupReset" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
 
                     <!-- Tahap 1: konfirmasi -->
-                    <form x-show="!resetPinHasil" @submit.prevent="resetPinKirim($el)" method="POST">
+                    <form x-show="formResetTampil" @submit.prevent="resetPinKirim" method="POST">
                         <?= csrf_field(); ?>
                         <input type="hidden" name="npk" :value="resetNpk">
                         <div class="text-center">
@@ -1017,13 +1013,13 @@ $query_string = http_build_query($query_params);
                         </div>
 
                         <div class="flex gap-3 mt-6">
-                            <button type="button" @click="modalReset = false"
+                            <button type="button" @click="tutupReset"
                                     class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 text-sm">
                                 Batal
                             </button>
                             <button type="submit" :disabled="resetPinLoading"
                                     class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white font-bold text-sm">
-                                <span x-text="resetPinLoading ? 'Memproses...' : 'Konfirmasi Reset'"></span>
+                                <span x-text="teksTombolReset"></span>
                             </button>
                         </div>
                     </form>
@@ -1044,7 +1040,7 @@ $query_string = http_build_query($query_params);
                         </div>
                         <p class="text-xs text-slate-500 mt-3">Sampaikan PIN ini ke pensiunan. PIN tidak akan ditampilkan lagi setelah modal ditutup.</p>
 
-                        <button type="button" @click="modalReset = false"
+                        <button type="button" @click="tutupReset"
                                 class="mt-5 w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">
                             Selesai
                         </button>
@@ -1054,7 +1050,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Nonaktifkan -->
-            <div x-show="modalNonaktif" @keydown.escape.window="modalNonaktif = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalNonaktif" @keydown.escape.window="tutupNonaktif" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
                     <form action="proses_nonaktifkan_pensiunan.php" method="POST">
                         <?= csrf_field(); ?>
@@ -1065,19 +1061,19 @@ $query_string = http_build_query($query_params);
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
                                 </svg>
                             </div>
-                            <h3 class="text-lg font-bold text-slate-800" x-text="nonaktifStatus === 'Aktif' ? 'Nonaktifkan Pensiunan?' : 'Aktifkan Kembali?'"></h3>
+                            <h3 class="text-lg font-bold text-slate-800" x-text="judulNonaktif"></h3>
                             <p class="text-sm text-slate-500 mt-1">NPK: <span class="font-bold" x-text="nonaktifNpk"></span></p>
-                            <p class="text-sm text-slate-500 mt-1" x-text="nonaktifStatus === 'Aktif' ? 'Pensiunan tidak dapat login setelah dinonaktifkan.' : 'Pensiunan dapat login kembali setelah diaktifkan.'"></p>
+                            <p class="text-sm text-slate-500 mt-1" x-text="pesanNonaktif"></p>
                         </div>
                         <div class="flex gap-3 mt-6">
-                            <button type="button" @click="modalNonaktif = false"
+                            <button type="button" @click="tutupNonaktif"
                                     class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 text-sm">
                                 Batal
                             </button>
                             <button type="submit"
-                                    :class="nonaktifStatus === 'Aktif' ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'"
+                                    :class="kelasTombolNonaktif"
                                     class="flex-1 py-2.5 rounded-xl text-white font-bold text-sm"
-                                    x-text="nonaktifStatus === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan Kembali'">
+                                    x-text="teksTombolNonaktif">
                             </button>
                         </div>
                     </form>
@@ -1085,14 +1081,14 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Tambah Pensiunan -->
-            <div x-show="modalTambah" @keydown.escape.window="modalTambah = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalTambah" @keydown.escape.window="tutupTambah" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
                         <div>
                             <h3 class="font-bold text-slate-800 text-xl">Tambah Pensiunan Baru</h3>
                             <p class="text-sm text-slate-500 mt-0.5">PIN awal akan dibuat otomatis oleh sistem.</p>
                         </div>
-                        <button @click="modalTambah = false" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
+                        <button @click="tutupTambah" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
@@ -1155,7 +1151,7 @@ $query_string = http_build_query($query_params);
                             </div>
                         </div>
                         <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">
-                            <button type="button" @click="modalTambah = false"
+                            <button type="button" @click="tutupTambah"
                                     class="px-5 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
                                 Batal
                             </button>

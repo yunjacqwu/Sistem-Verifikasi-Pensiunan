@@ -34,7 +34,7 @@ if (session_status() === PHP_SESSION_NONE) {
 if (!headers_sent()) {
     $csp = "default-src 'self'; "
         . "base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; "
-        . "script-src 'self' 'unsafe-eval'; "
+        . "script-src 'self'; "
         . "style-src 'self' 'unsafe-inline'; "
         . "img-src 'self' data: blob:; font-src 'self' data:; "
         . "connect-src 'self'; "

@@ -175,7 +175,7 @@ $query_string = http_build_query($query_params);
     <title>Riwayat Lapor Diri - Admin</title>
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/css/app.css">
     <script src="/absensi_pensiunan_dev/static/js/riwayat-absen.js"></script>
-    <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-3.14.1.min.js" integrity="sha384-l8f0VcPi/M1iHPv8egOnY/15TDwqgbOR1anMIJWvU6nLRgZVLTLSaNqi/TOoT5Fh"></script>
+    <script defer src="/absensi_pensiunan_dev/static/vendor/alpine-csp-3.14.1.min.js" integrity="sha384-rCnzN/DdCU4dORuP99iqMm3OJPQKDUtMAjgeZ9nfqF9Fz4P/n4BGlOrtfsaiDNAL"></script>
     <link rel="stylesheet" href="/absensi_pensiunan_dev/static/css/fonts.css">
     <script defer src="/absensi_pensiunan_dev/static/js/modal-focus.js"></script>
 </head>
@@ -188,7 +188,7 @@ $query_string = http_build_query($query_params);
         <?php include 'includes/topbar.php'; ?>
 
         <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-6 space-y-5"
-              x-data="riwayatApp()">
+              x-data="riwayatApp">
 
             <?php if (isset($_GET['sukses'])): ?>
                 <div class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 p-4 rounded-r-xl font-medium">
@@ -348,7 +348,7 @@ $query_string = http_build_query($query_params);
 
                                     <!-- Foto -->
                                     <td class="px-4 py-3 text-center">
-                                        <button @click="bukaFoto('<?= $row['id']; ?>', '<?= htmlspecialchars($row['npk'] . ' / ' . $row['nama_plain'], ENT_QUOTES); ?>', '<?= $row['kuartal_label'] . ' / ' . $row['tgl_fmt']; ?>', '<?= $row['jam_fmt']; ?>')"
+                                        <button @click="klikFoto" data-id="<?= $row['id']; ?>" data-nama="<?= htmlspecialchars($row['npk'] . ' / ' . $row['nama_plain'], ENT_QUOTES); ?>" data-tgl="<?= htmlspecialchars($row['kuartal_label'] . ' / ' . $row['tgl_fmt'], ENT_QUOTES); ?>" data-jam="<?= htmlspecialchars($row['jam_fmt'], ENT_QUOTES); ?>"
                                                 class="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-semibold bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -381,7 +381,7 @@ $query_string = http_build_query($query_params);
                                         <div class="flex items-center justify-center gap-1">
 
                                             <!-- Detail per tahun -->
-                                            <button @click="bukaDetailLapor(<?= htmlspecialchars(json_encode($row['npk'], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); ?>, <?= htmlspecialchars(json_encode($row['nama_plain'], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); ?>)"
+                                            <button @click="klikDetailLapor" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>" data-nama="<?= htmlspecialchars($row['nama_plain'], ENT_QUOTES); ?>"
                                                     class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="Detail Lapor Diri per Tahun">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -404,7 +404,7 @@ $query_string = http_build_query($query_params);
                                             </form>
 
                                             <!-- Tombol Tolak — buka modal -->
-                                            <button @click="bukaTolak('<?= $row['id']; ?>', <?= htmlspecialchars(json_encode($row['npk'], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); ?>)"
+                                            <button @click="klikTolak" data-id="<?= $row['id']; ?>" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
                                                     <?= $status === 'Ditolak' ? 'disabled' : ''; ?>
                                                     class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors
                                                     <?= $status === 'Ditolak' ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white'; ?>">
@@ -444,7 +444,7 @@ $query_string = http_build_query($query_params);
             </div>
             
             <!-- Modal Detail Lapor Diri per Tahun -->
-            <div x-show="modalDetailLapor" @keydown.escape.window="modalDetailLapor = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-40 p-4 !mt-0" style="display:none;">
+            <div x-show="modalDetailLapor" @keydown.escape.window="tutupDetail" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-40 p-4 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-slate-200 flex flex-col max-h-[90vh]">
 
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
@@ -454,7 +454,7 @@ $query_string = http_build_query($query_params);
                                 <span x-text="detailNama"></span> — NPK: <span class="font-mono" x-text="detailNpk"></span>
                             </p>
                         </div>
-                        <button @click="modalDetailLapor = false" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
+                        <button @click="tutupDetail" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
@@ -462,10 +462,10 @@ $query_string = http_build_query($query_params);
                     </div>
 
                     <div class="p-6 overflow-y-auto space-y-5">
-                        <template x-for="tahun in tahunRangeDetail" :key="tahun">
+                        <template x-for="t in rincianDetail" :key="t.tahun">
                             <div class="border border-slate-200 rounded-xl overflow-hidden">
                                 <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200">
-                                    <span class="font-bold text-slate-700 text-sm" x-text="tahun"></span>
+                                    <span class="font-bold text-slate-700 text-sm" x-text="t.tahun"></span>
                                 </div>
                                 <table class="w-full text-sm">
                                     <thead>
@@ -476,29 +476,29 @@ $query_string = http_build_query($query_params);
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100">
-                                        <template x-for="q in ['Q1','Q2','Q3','Q4']" :key="q">
+                                        <template x-for="b in t.kuartal" :key="b.q">
                                             <tr>
                                                 <!-- Waktu -->
                                                 <td class="px-4 py-2.5">
                                                     <p class="font-semibold text-slate-700">
-                                                        <span x-text="q"></span> /
-                                                        <span x-text="q==='Q1'?'Jan–Mar':q==='Q2'?'Apr–Jun':q==='Q3'?'Jul–Sep':'Okt–Des'"></span>
+                                                        <span x-text="b.q"></span> /
+                                                        <span x-text="b.label"></span>
                                                     </p>
-                                                    <template x-if="riwayatDetail[detailNpk]?.[tahun]?.[q]">
+                                                    <template x-if="b.ada">
                                                         <p class="text-xs text-slate-500 mt-0.5">
-                                                            <span x-text="riwayatDetail[detailNpk][tahun][q].tanggal"></span>
-                                                            · <span x-text="riwayatDetail[detailNpk][tahun][q].jam"></span>
+                                                            <span x-text="b.tanggal"></span>
+                                                            · <span x-text="b.jam"></span>
                                                         </p>
                                                     </template>
-                                                    <template x-if="!riwayatDetail[detailNpk]?.[tahun]?.[q]">
+                                                    <template x-if="b.kosong">
                                                         <p class="text-xs text-slate-300 mt-0.5">—</p>
                                                     </template>
                                                 </td>
 
                                                 <!-- Foto Wajah -->
                                                 <td class="px-4 py-2.5 text-center">
-                                                    <template x-if="riwayatDetail[detailNpk]?.[tahun]?.[q]">
-                                                        <button @click="bukaFoto(riwayatDetail[detailNpk][tahun][q].id, detailNpk + ' / ' + detailNama, q + ' / ' + tahun, riwayatDetail[detailNpk][tahun][q].jam)"
+                                                    <template x-if="b.ada">
+                                                        <button @click="klikFotoDetail" :data-id="b.id" :data-q="b.q" :data-tahun="t.tahun" :data-jam="b.jam"
                                                                 class="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors">
                                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
@@ -506,7 +506,7 @@ $query_string = http_build_query($query_params);
                                                             </svg>
                                                         </button>
                                                     </template>
-                                                    <template x-if="!riwayatDetail[detailNpk]?.[tahun]?.[q]">
+                                                    <template x-if="b.kosong">
                                                         <span class="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-slate-100 text-slate-500">
                                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
@@ -518,16 +518,16 @@ $query_string = http_build_query($query_params);
 
                                                 <!-- Status -->
                                                 <td class="px-4 py-2.5">
-                                                    <template x-if="riwayatDetail[detailNpk]?.[tahun]?.[q]?.status === 'Disetujui'">
+                                                    <template x-if="b.disetujui">
                                                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Disetujui</span>
                                                     </template>
-                                                    <template x-if="riwayatDetail[detailNpk]?.[tahun]?.[q]?.status === 'Menunggu Verifikasi'">
+                                                    <template x-if="b.menunggu">
                                                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Menunggu</span>
                                                     </template>
-                                                    <template x-if="riwayatDetail[detailNpk]?.[tahun]?.[q]?.status === 'Ditolak'">
+                                                    <template x-if="b.ditolak">
                                                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">Ditolak</span>
                                                     </template>
-                                                    <template x-if="!riwayatDetail[detailNpk]?.[tahun]?.[q]">
+                                                    <template x-if="b.kosong">
                                                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Belum Lapor</span>
                                                     </template>
                                                 </td>
@@ -540,7 +540,7 @@ $query_string = http_build_query($query_params);
                     </div>
 
                     <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end rounded-b-2xl">
-                        <button @click="modalDetailLapor = false" class="bg-slate-700 hover:bg-slate-800 text-white px-5 py-2 rounded-lg text-sm font-medium">
+                        <button @click="tutupDetail" class="bg-slate-700 hover:bg-slate-800 text-white px-5 py-2 rounded-lg text-sm font-medium">
                             Tutup
                         </button>
                     </div>
@@ -548,7 +548,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Lihat Foto -->
-            <div x-show="modalFoto" @keydown.escape.window="modalFoto = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalFoto" @keydown.escape.window="tutupFoto" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col">
                     <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
                         <div>
@@ -557,7 +557,7 @@ $query_string = http_build_query($query_params);
                                 <span x-text="fotoTgl"></span> &nbsp;|&nbsp; <span x-text="fotoJam"></span> WIB
                             </p>
                         </div>
-                        <button @click="modalFoto = false" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
+                        <button @click="tutupFoto" class="p-2 rounded-full border border-slate-200 text-slate-500 hover:text-red-500">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
@@ -573,7 +573,7 @@ $query_string = http_build_query($query_params);
                                 <p class="text-sm">Mendekripsi foto...</p>
                             </div>
                         </template>
-                        <img x-show="!fotoLoading" :src="fotoSrc"
+                        <img x-show="fotoSelesai" :src="fotoSrc"
                              class="max-w-full max-h-[60vh] object-contain rounded border border-slate-700 shadow-lg">
                     </div>
                     <!-- Cek visual sebelum verifikasi (tidak disimpan) -->
@@ -588,14 +588,14 @@ $query_string = http_build_query($query_params);
                         </ul>
                     </div>
                     <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-                        <a :href="'lihat_foto_lapor.php?id=' + fotoId + '&mode=download'"
+                        <a :href="tautanFoto"
                            class="text-blue-600 hover:text-blue-800 font-medium text-sm flex items-center gap-1">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
                             Unduh Foto
                         </a>
-                        <button @click="modalFoto = false" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium">
+                        <button @click="tutupFoto" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium">
                             Tutup
                         </button>
                     </div>
@@ -603,7 +603,7 @@ $query_string = http_build_query($query_params);
             </div>
 
             <!-- Modal Tolak -->
-            <div x-show="modalTolak" @keydown.escape.window="modalTolak = false" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
+            <div x-show="modalTolak" @keydown.escape.window="tutupTolak" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" style="display:none;">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
                     <form action="proses_verifikasi_absen.php" method="POST">
                         <?= csrf_field(); ?>
@@ -618,20 +618,18 @@ $query_string = http_build_query($query_params);
                             <p class="text-sm font-semibold text-slate-600">Pilih alasan penolakan:</p>
 
                             <?php foreach ($catatan_preset as $i => $preset): ?>
-                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-colors"
-                                   :class="catatanFinal === '<?= addslashes($preset); ?>' ? 'border-blue-500 bg-blue-50' : ''">
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 [&:has(:checked)]:border-blue-500 [&:has(:checked)]:bg-blue-50 transition-colors">
                                 <input type="radio" name="catatan_radio" value="<?= htmlspecialchars($preset); ?>"
-                                       @change="catatanFinal = $event.target.value; customCatatan = false"
+                                       @change="pilihAlasan"
                                        class="accent-blue-600">
                                 <span class="text-sm text-slate-700"><?= htmlspecialchars($preset); ?></span>
                             </label>
                             <?php endforeach; ?>
 
                             <!-- Custom -->
-                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-colors"
-                                   :class="customCatatan ? 'border-blue-500 bg-blue-50' : ''">
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 [&:has(:checked)]:border-blue-500 [&:has(:checked)]:bg-blue-50 transition-colors">
                                 <input type="radio" name="catatan_radio" value="custom"
-                                       @change="customCatatan = true; catatanFinal = ''"
+                                       @change="pilihAlasanSendiri"
                                        class="accent-blue-600">
                                 <span class="text-sm text-slate-700">Tulis alasan sendiri...</span>
                             </label>
@@ -644,13 +642,13 @@ $query_string = http_build_query($query_params);
                         </div>
 
                         <div class="flex gap-3 mt-6">
-                            <button type="button" @click="modalTolak = false"
+                            <button type="button" @click="tutupTolak"
                                     class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
                                 Batal
                             </button>
                             <button type="submit"
-                                    :disabled="!catatanFinal"
-                                    :class="!catatanFinal ? 'bg-slate-300 text-slate-700 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white'"
+                                    :disabled="catatanKosong"
+                                    :class="kelasKirimTolak"
                                     class="flex-1 py-2.5 rounded-xl font-bold text-sm transition-colors">
                                 Konfirmasi Tolak
                             </button>
