@@ -181,3 +181,34 @@ function admin_ringkas_ua(?string $ua): string {
     else $os = 'OS lain';
     return $browser . ' di ' . $os;
 }
+
+// Memeriksa password dan kode 2FA milik admin yang sedang bertindak. Kode TOTP dicatat agar tidak bisa dipakai ulang.
+function admin_verifikasi_saya(PDO $db, int $me_id, string $password, string $kode): bool {
+    $st = $db->prepare("SELECT username, pass_hash, totp_secret, totp_langkah_terakhir, totp_aktif FROM admin_sistem WHERE id = :id");
+    $st->execute(['id' => $me_id]);
+    $saya = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$saya || !password_verify($password, $saya['pass_hash'])) {
+        return false;
+    }
+    if ((int)$saya['totp_aktif'] !== 1 || !$saya['totp_secret']) {
+        return false;
+    }
+    // Jenis kode dilihat dari input mentah, sama seperti verifikasi_2fa.php: kode cadangan bisa punya 6 angka.
+    $bersih = preg_replace('/[^0-9]/', '', $kode);
+    if (preg_match('/^[0-9]{6}$/', $kode) || (preg_match('/^[0-9 ]{6,7}$/', $kode) && strlen($bersih) === 6)) {
+        $rahasia = admin_2fa_baca_rahasia($saya['username'], $saya['totp_secret']);
+        $langkah = totp_cocokkan($rahasia, $bersih, $saya['totp_langkah_terakhir'] !== null ? (int)$saya['totp_langkah_terakhir'] : null);
+        return $langkah !== null && admin_2fa_catat_langkah($db, $me_id, $langkah);
+    }
+    return $kode !== '' && admin_2fa_pakai_kode_cadangan($db, $me_id, $kode);
+}
+
+// Password sementara acak. Ditampilkan sekali saat dibuat, tidak disimpan dalam bentuk asli.
+function admin_buat_password_sementara(): string {
+    $alfabet = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    $pw = '';
+    for ($i = 0; $i < 12; $i++) {
+        $pw .= $alfabet[random_int(0, strlen($alfabet) - 1)];
+    }
+    return $pw;
+}

@@ -159,6 +159,22 @@ cek($t['berlaku'] === false && $t['hari'] === 0, 'masa tenggang habis setelah ba
 $db->prepare("UPDATE admin_sistem SET totp_aktif = 1 WHERE id = :id")->execute(['id' => $A]);
 cek(admin_2fa_masa_tenggang($db, $A)['aktif'] === true, 'status aktif terbaca setelah 2FA didaftarkan', $hasil);
 
+// ---- verifikasi password dan kode untuk aksi super admin ----
+$db->prepare("UPDATE admin_sistem SET pass_hash = :h, totp_aktif = 1, totp_secret = :s WHERE id = :id")
+   ->execute(['h' => password_hash('sandi-tes-123', PASSWORD_BCRYPT), 's' => 'penanda-terdaftar', 'id' => $A]);
+$kode_v = admin_2fa_buat_kode_cadangan($db, $A);
+cek(admin_verifikasi_saya($db, $A, 'sandi-tes-123', $kode_v[0]) === true, 'password dan kode cadangan benar diterima', $hasil);
+// Kode cadangan dengan tepat 6 angka tidak boleh diperlakukan sebagai kode TOTP.
+$db->prepare("INSERT INTO admin_kode_cadangan (admin_id, kode_hash) VALUES (:id, :h)")
+   ->execute(['id' => $A, 'h' => password_hash('23KM-4567', PASSWORD_BCRYPT)]);
+cek(admin_verifikasi_saya($db, $A, 'sandi-tes-123', '23KM-4567') === true, 'kode cadangan 6 angka diterima sebagai kode cadangan', $hasil);
+cek(admin_verifikasi_saya($db, $A, 'sandi-tes-123', $kode_v[0]) === false, 'kode cadangan yang sudah dipakai ditolak', $hasil);
+cek(admin_verifikasi_saya($db, $A, 'sandi-salah', $kode_v[1]) === false, 'password salah ditolak', $hasil);
+$db->prepare("UPDATE admin_sistem SET totp_aktif = 0 WHERE id = :id")->execute(['id' => $A]);
+cek(admin_verifikasi_saya($db, $A, 'sandi-tes-123', $kode_v[2]) === false, 'admin tanpa 2FA aktif tidak bisa memverifikasi', $hasil);
+$pw_sementara = admin_buat_password_sementara();
+cek(strlen($pw_sementara) === 12 && preg_match('/^[A-Za-z0-9]{12}$/', $pw_sementara) === 1, 'password sementara 12 karakter alfanumerik', $hasil);
+
 bersihkan_admin($db, [$A, $B]);
 ob_end_clean();
 
