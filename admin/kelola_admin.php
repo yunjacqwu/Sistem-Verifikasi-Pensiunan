@@ -95,8 +95,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             foreach ($pilih as $h) {
                                 $tambah->execute(['id' => $target_id, 'h' => $h]);
                             }
-                            audit_tulis($db, null, 'admin_hak', 'simpan_hak', implode(', ', $lama),
-                                implode(', ', $pilih) . ' untuk ' . $sasaran['username'], $me_username);
+                            $nama_hak = fn(array $daftar_hak): string => $daftar_hak
+                                ? implode(', ', array_map(fn($h) => HAK_DAFTAR[$h] ?? $h, $daftar_hak))
+                                : 'Tidak ada hak';
+                            audit_tulis($db, null, 'admin_hak', 'simpan_hak', $nama_hak($lama),
+                                $nama_hak($pilih) . ' untuk ' . $sasaran['username'], $me_username);
                             $pesan_sukses = 'Hak akses ' . $sasaran['username'] . ' sudah diperbarui.';
                         }
                     }
