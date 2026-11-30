@@ -2,6 +2,8 @@
 // file: admin/proses_verifikasi_absen.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'riwayat.ubah');
 require_once '../config/audit.php';
 require_once '../config/crypto.php';
 require_once '../config/csrf.php';

@@ -2,6 +2,8 @@
 // file: admin/generate_template.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'import');
 require_once __DIR__ . '/../vendor/autoload.php';
 
 if (!isset($_SESSION['admin_logged_in'])) {

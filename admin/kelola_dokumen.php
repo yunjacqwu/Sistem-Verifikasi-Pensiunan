@@ -2,6 +2,8 @@
 // file: admin/kelola_dokumen.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'dokumen.lihat');
 require_once '../config/crypto.php';
 require_once '../config/helper.php';
 require_once __DIR__ . '/../config/csrf.php';
@@ -258,7 +260,7 @@ $query_string = http_build_query($query_params);
                                             </button>
 
                                             <!-- Setujui -->
-                                            <form action="proses_verifikasi_dokumen.php" method="POST" class="inline">
+                                            <?php if (hak_saya($db, 'dokumen.ubah')): ?><form action="proses_verifikasi_dokumen.php" method="POST" class="inline">
                                                 <?= csrf_field(); ?>
                                                 <input type="hidden" name="id_dok" value="<?= $row['id']; ?>">
                                                 <input type="hidden" name="npk"    value="<?= htmlspecialchars($row['npk'], ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8'); ?>">
@@ -272,10 +274,10 @@ $query_string = http_build_query($query_params);
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                                     </svg>
                                                 </button>
-                                            </form>
+                                            </form><?php endif; ?>
 
                                             <!-- Tolak -->
-                                            <button @click="klikTolak" data-id="<?= $row['id']; ?>" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
+                                            <?php if (hak_saya($db, 'dokumen.ubah')): ?><button @click="klikTolak" data-id="<?= $row['id']; ?>" data-npk="<?= htmlspecialchars($row['npk'], ENT_QUOTES); ?>"
                                                     <?= $status === 'Ditolak' ? 'disabled' : ''; ?>
                                                     class="p-1.5 rounded-lg transition-colors
                                                     <?= $status === 'Ditolak' ? 'text-slate-300 cursor-not-allowed' : 'text-slate-500 hover:text-red-600 hover:bg-red-50'; ?>"
@@ -283,7 +285,7 @@ $query_string = http_build_query($query_params);
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                                 </svg>
-                                            </button>
+                                            </button><?php endif; ?>
 
                                         </div>
                                     </td>
@@ -371,7 +373,7 @@ $query_string = http_build_query($query_params);
             <!-- Modal Tolak -->
             <div x-show="modalTolak" @keydown.escape.window="tutupTolak" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-0 !mt-0" x-cloak>
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-                    <form action="proses_verifikasi_dokumen.php" method="POST">
+                    <?php if (hak_saya($db, 'dokumen.ubah')): ?><form action="proses_verifikasi_dokumen.php" method="POST">
                         <?= csrf_field(); ?>
                         <input type="hidden" name="id_dok" :value="tolakId">
                         <input type="hidden" name="npk"    :value="tolakNpk">
@@ -427,7 +429,7 @@ $query_string = http_build_query($query_params);
                                 Konfirmasi Tolak
                             </button>
                         </div>
-                    </form>
+                    </form><?php endif; ?>
                 </div>
             </div>
 

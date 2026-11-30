@@ -122,6 +122,16 @@ foreach ($halaman as $f) {
 }
 cek(!$pakai_style, 'tidak ada atribut style atau blok <style> di halaman', $hasil, implode(', ', $pakai_style));
 
+// 4g) Hak akses: setiap berkas di HAK_BERKAS memanggil hak_wajib dengan hak yang sama, dan hak-nya terdaftar.
+require_once "$root/config/hak.php";
+$hak_salah = [];
+foreach (HAK_BERKAS as $berkas => $hak) {
+    $isi = @file_get_contents("$root/admin/$berkas");
+    if ($isi === false || !str_contains($isi, "hak_wajib(\$db, '$hak')")) $hak_salah[] = $berkas;
+    if (!array_key_exists($hak, HAK_DAFTAR)) $hak_salah[] = "hak tidak terdaftar: $hak";
+}
+cek(!$hak_salah, 'setiap berkas terbatas memanggil hak_wajib dengan hak yang benar', $hasil, implode(', ', $hak_salah));
+
 $excel = file_get_contents("$root/admin/export_excel.php");
 cek(!preg_match('/\bpin\b/i', $excel), 'export_excel.php tidak memuat PIN', $hasil);
 

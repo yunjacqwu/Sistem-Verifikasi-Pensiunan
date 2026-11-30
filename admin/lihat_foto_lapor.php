@@ -2,6 +2,8 @@
 // file: admin/lihat_foto_lapor.php
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
+require_once '../config/hak.php';
+hak_wajib($db, 'riwayat.lihat');
 require_once '../config/audit.php';
 require_once '../config/crypto.php';
 
