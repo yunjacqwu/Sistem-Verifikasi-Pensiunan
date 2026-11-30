@@ -209,6 +209,42 @@ $current_page = 'kelola_admin.php';
                 <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r-xl font-medium"><?= htmlspecialchars($pesan_error); ?></div>
             <?php endif; ?>
 
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
+                <h3 class="font-bold text-slate-800 mb-1">Perangkat tepercaya Anda</h3>
+                <p class="text-sm text-slate-500 mb-4">Perangkat yang dipilih "ingat perangkat ini" tidak akan diminta kode 2FA selama 30 hari. Cabut jika perangkat tidak lagi Anda pakai.</p>
+                <?php $daftar_perangkat = admin_perangkat_daftar($db, $me_id); ?>
+                <?php if (!$daftar_perangkat): ?>
+                    <p class="text-sm text-slate-500 mb-4"><?= $saya_aktif_2fa
+                        ? 'Belum ada perangkat tepercaya.'
+                        : 'Akun ini belum mengaktifkan verifikasi dua langkah, jadi belum ada perangkat tepercaya.'; ?></p>
+                <?php else: ?>
+                    <ul class="divide-y divide-slate-200 mb-4">
+                        <?php foreach ($daftar_perangkat as $p): ?>
+                            <li class="py-3 flex items-start justify-between gap-4">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-slate-800">
+                                        <?= htmlspecialchars(admin_ringkas_ua($p['user_agent'])); ?>
+                                        <?php if ($p['ini']): ?>
+                                            <span class="ml-1 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Perangkat ini</span>
+                                        <?php endif; ?>
+                                    </p>
+                                    <p class="text-xs text-slate-500">Ditambahkan <?= htmlspecialchars($p['dibuat_pada']); ?> · Terakhir dipakai <?= htmlspecialchars($p['terakhir_dipakai'] ?? '-'); ?> · Berlaku sampai <?= htmlspecialchars($p['kedaluwarsa_pada']); ?></p>
+                                </div>
+                                <form method="POST" action="cabut_perangkat.php" class="shrink-0">
+                                    <?= csrf_field(); ?>
+                                    <input type="hidden" name="perangkat_id" value="<?= (int)$p['id']; ?>">
+                                    <button type="submit" class="text-sm text-red-600 hover:underline font-semibold">Log out</button>
+                                </form>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+                <form method="POST" action="cabut_perangkat.php">
+                    <?= csrf_field(); ?>
+                    <button type="submit" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Log out semua perangkat tepercaya saya</button>
+                </form>
+            </div>
+
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <table class="w-full text-sm">
                     <thead class="bg-slate-50 text-xs uppercase text-slate-500">
@@ -244,50 +280,15 @@ $current_page = 'kelola_admin.php';
                 </table>
             </div>
 
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
-                <h3 class="font-bold text-slate-800 mb-1">Perangkat tepercaya Anda</h3>
-                <p class="text-sm text-slate-500 mb-4">Perangkat yang dipilih "ingat perangkat ini" tidak akan diminta kode 2FA selama 30 hari. Cabut jika perangkat tidak lagi Anda pakai.</p>
-                <?php $daftar_perangkat = admin_perangkat_daftar($db, $me_id); ?>
-                <?php if (!$daftar_perangkat): ?>
-                    <p class="text-sm text-slate-500 mb-4"><?= $saya_aktif_2fa
-                        ? 'Belum ada perangkat tepercaya.'
-                        : 'Akun ini belum mengaktifkan verifikasi dua langkah, jadi belum ada perangkat tepercaya.'; ?></p>
-                <?php else: ?>
-                    <ul class="divide-y divide-slate-200 mb-4">
-                        <?php foreach ($daftar_perangkat as $p): ?>
-                            <li class="py-3 flex items-start justify-between gap-4">
-                                <div class="min-w-0">
-                                    <p class="text-sm font-semibold text-slate-800">
-                                        <?= htmlspecialchars(admin_ringkas_ua($p['user_agent'])); ?>
-                                        <?php if ($p['ini']): ?>
-                                            <span class="ml-1 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Perangkat ini</span>
-                                        <?php endif; ?>
-                                    </p>
-                                    <p class="text-xs text-slate-500">Ditambahkan <?= htmlspecialchars($p['dibuat_pada']); ?> · Terakhir dipakai <?= htmlspecialchars($p['terakhir_dipakai'] ?? '-'); ?> · Berlaku sampai <?= htmlspecialchars($p['kedaluwarsa_pada']); ?></p>
-                                </div>
-                                <form method="POST" action="cabut_perangkat.php" class="shrink-0">
-                                    <?= csrf_field(); ?>
-                                    <input type="hidden" name="perangkat_id" value="<?= (int)$p['id']; ?>">
-                                    <button type="submit" class="text-sm text-red-600 hover:underline font-semibold">Cabut</button>
-                                </form>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                <?php endif; ?>
-                <form method="POST" action="cabut_perangkat.php">
-                    <?= csrf_field(); ?>
-                    <button type="submit" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Cabut semua perangkat tepercaya saya</button>
-                </form>
-            </div>
-
             <?php if (!$saya_super): ?>
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
                     <h3 class="font-bold text-slate-800 mb-1">Tindakan super admin</h3>
                     <p class="text-sm text-slate-500">Membuat admin, mereset password, mereset dua langkah, dan mengubah peran hanya bisa dilakukan oleh super admin.</p>
                 </div>
             <?php else: ?>
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6" x-data="hakAkses">
-                    <h3 class="font-bold text-slate-800 mb-1">Hak akses admin</h3>
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6" x-data="dropdownKartu">
+                    <button type="button" @click="toggle" class="font-bold text-slate-800 cursor-pointer select-none w-full flex items-center justify-between text-left">Hak akses admin<span :class="putarIkon" class="text-slate-400 text-sm transition-transform">&#9662;</span></button>
+                    <div x-show="open" x-cloak x-transition class="mt-4" x-data="hakAkses">
                     <p class="text-sm text-slate-500 mb-4">Pilih admin di kiri, lalu atur setiap hak menjadi Tidak atau Ya. Super admin selalu punya semua hak. Perubahan disimpan untuk admin yang sedang dipilih.</p>
                     <?php
                     $hak_json = ['admins' => [], 'daftar' => []];
@@ -334,6 +335,7 @@ $current_page = 'kelola_admin.php';
                             <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Simpan hak akses</button>
                         </form>
                     <?php endif; ?>
+                </div>
                 </div>
 
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl" x-data="dropdownKartu">
