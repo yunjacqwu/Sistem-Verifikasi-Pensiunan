@@ -332,8 +332,8 @@ $current_page = 'kelola_admin.php';
                     <?php endif; ?>
                 </div>
 
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
-                    <h3 class="font-bold text-slate-800 mb-1">Buat admin baru</h3>
+                <details class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl" group">
+                    <summary class="font-bold text-slate-800 cursor-pointer select-none list-none flex items-center justify-between">Buat admin baru<span class="text-slate-400 text-sm group-open:rotate-180 transition-transform">&#9662;</span></summary>
                     <p class="text-sm text-slate-500 mb-4">Password sementara dibuat otomatis dan ditampilkan sekali. Admin baru harus mendaftar dua langkah saat login pertama.</p>
                     <form method="POST" action="kelola_admin.php" class="space-y-4">
                         <?= csrf_field(); ?>
@@ -353,10 +353,10 @@ $current_page = 'kelola_admin.php';
                         <?php require __DIR__ . '/includes/aksi_verifikasi_fields.php'; ?>
                         <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Buat admin</button>
                     </form>
-                </div>
+                </details>
 
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
-                    <h3 class="font-bold text-slate-800 mb-1">Reset password admin lain</h3>
+                <details class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl" group">
+                    <summary class="font-bold text-slate-800 cursor-pointer select-none list-none flex items-center justify-between">Reset password admin lain<span class="text-slate-400 text-sm group-open:rotate-180 transition-transform">&#9662;</span></summary>
                     <p class="text-sm text-slate-500 mb-4">Perangkat tepercaya admin itu ikut dicabut.</p>
                     <form method="POST" action="kelola_admin.php" class="space-y-4">
                         <?= csrf_field(); ?>
@@ -373,10 +373,10 @@ $current_page = 'kelola_admin.php';
                         <?php require __DIR__ . '/includes/aksi_verifikasi_fields.php'; ?>
                         <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Reset password</button>
                     </form>
-                </div>
+                </details>
 
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
-                    <h3 class="font-bold text-slate-800 mb-1">Reset dua langkah admin lain</h3>
+                <details class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl" group">
+                    <summary class="font-bold text-slate-800 cursor-pointer select-none list-none flex items-center justify-between">Reset dua langkah admin lain<span class="text-slate-400 text-sm group-open:rotate-180 transition-transform">&#9662;</span></summary>
                     <p class="text-sm text-slate-500 mb-4">Admin itu harus mendaftar ulang saat login berikutnya.</p>
                     <form method="POST" action="kelola_admin.php" class="space-y-4">
                         <?= csrf_field(); ?>
@@ -393,10 +393,10 @@ $current_page = 'kelola_admin.php';
                         <?php require __DIR__ . '/includes/aksi_verifikasi_fields.php'; ?>
                         <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Reset dua langkah</button>
                     </form>
-                </div>
+                </details>
 
-                <div class="bg-white rounded-xl border border-red-200 shadow-sm p-6 max-w-2xl">
-                    <h3 class="font-bold text-slate-800 mb-1">Hapus admin</h3>
+                <details class="bg-white rounded-xl border border-red-200 shadow-sm p-6 max-w-2xl" group">
+                    <summary class="font-bold text-slate-800 cursor-pointer select-none list-none flex items-center justify-between">Hapus admin<span class="text-slate-400 text-sm group-open:rotate-180 transition-transform">&#9662;</span></summary>
                     <p class="text-sm text-slate-500 mb-4">Akun dihapus permanen beserta kode cadangan dan perangkat tepercayanya. Riwayat audit tetap menyimpan username-nya.</p>
                     <form method="POST" action="kelola_admin.php" class="space-y-4">
                         <?= csrf_field(); ?>
@@ -413,10 +413,10 @@ $current_page = 'kelola_admin.php';
                         <?php require __DIR__ . '/includes/aksi_verifikasi_fields.php'; ?>
                         <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Hapus admin</button>
                     </form>
-                </div>
+                </details>
 
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
-                    <h3 class="font-bold text-slate-800 mb-1">Ubah peran admin lain</h3>
+                <details class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl" group">
+                    <summary class="font-bold text-slate-800 cursor-pointer select-none list-none flex items-center justify-between">Ubah peran admin lain<span class="text-slate-400 text-sm group-open:rotate-180 transition-transform">&#9662;</span></summary>
                     <p class="text-sm text-slate-500 mb-4">Peran akun sendiri tidak bisa diubah dari sini.</p>
                     <form method="POST" action="kelola_admin.php" class="space-y-4">
                         <?= csrf_field(); ?>
@@ -442,7 +442,7 @@ $current_page = 'kelola_admin.php';
                         <?php require __DIR__ . '/includes/aksi_verifikasi_fields.php'; ?>
                         <button type="submit" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Ubah peran</button>
                     </form>
-                </div>
+                </details>
             <?php endif; ?>
         </main>
     </div>
