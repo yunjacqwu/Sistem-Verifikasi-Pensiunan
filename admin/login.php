@@ -24,17 +24,15 @@ if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true
 
     <div class="w-full max-w-md">
 
-        <!-- Header -->
-        <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center rounded-xl bg-white p-2 mb-4">
-                <img src="/absensi_pensiunan_dev/sikepen.png" alt="Logo Dana Pensiun Peruri" class="h-12 w-auto block">
-            </div>
-            <h1 class="text-2xl font-extrabold text-white">Administrator Kepesertaan</h1>
-            <p class="text-slate-500 text-sm mt-1">Dana Pensiun Pegawai Perum Peruri</p>
-        </div>
-
         <!-- Card Form -->
         <div class="bg-white rounded-2xl shadow-2xl p-8">
+
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <img src="/absensi_pensiunan_dev/sikepen.png" alt="Logo Dana Pensiun Peruri" class="h-12 w-auto block mx-auto mb-4">
+                <h1 class="text-2xl font-extrabold text-slate-800">Administrator Kepesertaan</h1>
+                <p class="text-slate-500 text-sm mt-1">Dana Pensiun Pegawai Perum Peruri</p>
+            </div>
 
             <?php if (isset($_GET['error'])): ?>
                 <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm mb-6 font-semibold flex items-start gap-2.5">
