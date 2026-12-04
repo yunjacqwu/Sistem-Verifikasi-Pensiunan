@@ -66,6 +66,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $galat = 'Peran tidak valid.';
         }
 
+        if ($galat === '' && in_array($aksi, ['buat_admin', 'reset_password'], true)) {
+            $pw_baru = (string)($_POST['password_baru'] ?? '');
+            if (strlen($pw_baru) < 8 || strlen($pw_baru) > 72) {
+                $galat = 'Password baru harus 8–72 karakter.';
+            } elseif ($pw_baru !== (string)($_POST['konfirmasi_password'] ?? '')) {
+                $galat = 'Konfirmasi password tidak sama.';
+            }
+        }
+
         if ($galat !== '') {
             $pesan_error = $galat;
         } elseif ($aksi !== 'simpan_hak' && !admin_verifikasi_saya($db, $me_id, $password, $kode)) {
@@ -109,12 +118,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($ada->fetchColumn()) {
                         $pesan_error = 'Username itu sudah dipakai.';
                     } else {
-                        $password_baru = admin_buat_password_sementara();
                         $db->prepare("INSERT INTO admin_sistem (username, pass_hash, nama, peran, totp_aktif) VALUES (:u, :h, :n, 'admin', 0)")
-                           ->execute(['u' => $username_baru, 'h' => password_hash($password_baru, PASSWORD_BCRYPT), 'n' => $nama_baru]);
+                           ->execute(['u' => $username_baru, 'h' => password_hash($pw_baru, PASSWORD_BCRYPT), 'n' => $nama_baru]);
                         audit_tulis($db, null, 'admin_sistem', 'buat_admin', null,
                             'Buat admin ' . $username_baru . ' (alasan: ' . $alasan . ')', $me_username);
-                        $pesan_sukses = 'Admin ' . $username_baru . ' sudah dibuat. Berikan password sementara di bawah, lalu minta admin itu mendaftar 2FA saat login pertama.';
+                        $pesan_sukses = 'Admin ' . $username_baru . ' sudah dibuat dengan password yang Anda tetapkan. Sampaikan password itu ke admin tersebut, lalu minta dia mendaftar 2FA saat login pertama.';
                     }
                 } else {
                     $st = $db->prepare("SELECT id, username, peran FROM admin_sistem WHERE id = :id");
@@ -124,13 +132,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!$target) {
                         $pesan_error = 'Admin yang dipilih tidak ditemukan.';
                     } elseif ($aksi === 'reset_password') {
-                        $password_baru = admin_buat_password_sementara();
                         $db->prepare("UPDATE admin_sistem SET pass_hash = :h WHERE id = :id")
-                           ->execute(['h' => password_hash($password_baru, PASSWORD_BCRYPT), 'id' => $target_id]);
+                           ->execute(['h' => password_hash($pw_baru, PASSWORD_BCRYPT), 'id' => $target_id]);
                         admin_perangkat_cabut_semua($db, $target_id);
                         audit_tulis($db, null, 'admin_sistem', 'reset_password', null,
-                            'Reset password untuk ' . $target['username'] . ' (alasan: ' . $alasan . ')', $me_username);
-                        $pesan_sukses = 'Password ' . $target['username'] . ' sudah direset. Perangkat tepercayanya juga dicabut. Berikan password sementara di bawah.';
+                            'Ubah password untuk ' . $target['username'] . ' (alasan: ' . $alasan . ')', $me_username);
+                        $pesan_sukses = 'Password ' . $target['username'] . ' sudah diganti. Perangkat tepercayanya juga dicabut. Sampaikan password baru itu ke admin yang bersangkutan.';
                     } elseif ($aksi === 'reset_2fa') {
                         admin_2fa_reset($db, $target_id);
                         audit_tulis($db, null, 'admin_sistem', 'reset_2fa', null,
@@ -197,13 +204,6 @@ $current_page = 'kelola_admin.php';
 
             <?php if ($pesan_sukses !== ''): ?>
                 <div class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 p-4 rounded-r-xl font-medium"><?= htmlspecialchars($pesan_sukses); ?></div>
-            <?php endif; ?>
-            <?php if ($password_baru !== ''): ?>
-                <div class="bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-xl max-w-2xl">
-                    <p class="text-sm font-semibold">Password sementara</p>
-                    <p class="font-mono text-lg font-bold tracking-wider my-1 select-all"><?= htmlspecialchars($password_baru); ?></p>
-                    <p class="text-xs">Tampil sekali. Catat dan berikan ke admin yang bersangkutan lewat jalur yang aman.</p>
-                </div>
             <?php endif; ?>
             <?php if ($pesan_error !== ''): ?>
                 <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r-xl font-medium"><?= htmlspecialchars($pesan_error); ?></div>
@@ -283,7 +283,7 @@ $current_page = 'kelola_admin.php';
             <?php if (!$saya_super): ?>
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
                     <h3 class="font-bold text-slate-800 mb-1">Tindakan super admin</h3>
-                    <p class="text-sm text-slate-500">Membuat admin, mereset password, mereset dua langkah, dan mengubah peran hanya bisa dilakukan oleh super admin.</p>
+                    <p class="text-sm text-slate-500">Membuat admin, mengubah password, mereset dua langkah, dan mengubah peran hanya bisa dilakukan oleh super admin.</p>
                 </div>
             <?php else: ?>
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6" x-data="dropdownKartu">
@@ -360,6 +360,18 @@ $current_page = 'kelola_admin.php';
                                        class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                             </div>
                         </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Password baru</label>
+                                <input type="password" name="password_baru" required minlength="8" maxlength="72" autocomplete="new-password"
+                                       class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Konfirmasi password</label>
+                                <input type="password" name="konfirmasi_password" required minlength="8" maxlength="72" autocomplete="new-password"
+                                       class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
                         <?php require __DIR__ . '/includes/aksi_verifikasi_fields.php'; ?>
                         <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Buat admin</button>
                     </form>
@@ -368,7 +380,7 @@ $current_page = 'kelola_admin.php';
 
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl" x-data="dropdownKartu">
                     <button type="button" @click="toggle" class="font-bold text-slate-800 cursor-pointer select-none w-full flex items-center justify-between text-left">
-                        Reset password admin lain
+                        Ubah password admin lain
                         <span :class="putarIkon" class="text-slate-400 text-sm transition-transform">&#9662;</span>
                     </button>
                     <div x-show="open" x-cloak x-transition class="mt-4">
@@ -385,8 +397,20 @@ $current_page = 'kelola_admin.php';
                                 <?php endforeach; ?>
                             </select>
                         </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Password baru</label>
+                                <input type="password" name="password_baru" required minlength="8" maxlength="72" autocomplete="new-password"
+                                       class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Konfirmasi password</label>
+                                <input type="password" name="konfirmasi_password" required minlength="8" maxlength="72" autocomplete="new-password"
+                                       class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
                         <?php require __DIR__ . '/includes/aksi_verifikasi_fields.php'; ?>
-                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Reset password</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm">Ubah password</button>
                     </form>
                 </div>
                 </div>

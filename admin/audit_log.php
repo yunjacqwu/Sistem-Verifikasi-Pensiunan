@@ -75,13 +75,14 @@ $kolom_label_map = [
     'login'             => 'Login',
     'logout'            => 'Logout',
     'buat_admin'        => 'Buat Admin',
-    'reset_password'    => 'Reset Password Admin',
+    'reset_password'    => 'Ubah Password Admin',
     'reset_2fa'         => 'Reset Dua Langkah Admin',
     'ubah_peran'        => 'Peran Admin',
     'hapus_admin'       => 'Hapus Admin',
     'simpan_hak'        => 'Hak Akses Admin',
     'aktifkan_2fa'      => 'Aktifkan Dua Langkah',
     'cabut_perangkat'   => 'Cabut Perangkat Tepercaya',
+    'export_riwayat'    => 'Ekspor Riwayat Lapor Diri',
 ];
 
 // === Fungsi mapping aksi -> verb/objek/icon/warna ===
@@ -113,13 +114,14 @@ function getActivityInfo(string $tabel, bool $is_user, array $kolom_list, array 
     // Admin: pengelolaan akun dan hak akses (Kelola Admin)
     $aksi_admin = [
         'buat_admin'      => ['verb' => 'membuat', 'objek' => 'Akun Admin', 'icon' => 'user-plus', 'color' => 'emerald'],
-        'reset_password'  => ['verb' => 'mereset', 'objek' => 'Password Admin', 'icon' => 'key', 'color' => 'orange'],
+        'reset_password'  => ['verb' => 'mengubah', 'objek' => 'Password Admin', 'icon' => 'key', 'color' => 'orange'],
         'reset_2fa'       => ['verb' => 'mereset', 'objek' => 'Dua Langkah Admin', 'icon' => 'key', 'color' => 'orange'],
         'ubah_peran'      => ['verb' => 'mengubah', 'objek' => 'Peran Admin', 'icon' => 'switch', 'color' => 'purple'],
         'hapus_admin'     => ['verb' => 'menghapus', 'objek' => 'Akun Admin', 'icon' => 'x', 'color' => 'red'],
         'simpan_hak'      => ['verb' => 'mengubah', 'objek' => 'Hak Akses Admin', 'icon' => 'switch', 'color' => 'purple'],
         'aktifkan_2fa'    => ['verb' => 'mengaktifkan', 'objek' => 'Dua Langkah', 'icon' => 'key', 'color' => 'emerald'],
         'cabut_perangkat' => ['verb' => 'mencabut', 'objek' => 'Perangkat Tepercaya', 'icon' => 'power', 'color' => 'slate'],
+        'export_riwayat'  => ['verb' => 'mengekspor', 'objek' => 'Riwayat Lapor Diri', 'icon' => 'document', 'color' => 'blue'],
     ];
     foreach ($aksi_admin as $kolom => $info) {
         if (in_array($kolom, $kolom_list, true)) {
