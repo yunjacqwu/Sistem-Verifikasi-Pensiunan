@@ -3,6 +3,7 @@
 require_once '../config/bootstrap.php';
 require_once '../config/koneksi.php';
 require_once '../config/hak.php';
+require_once '../config/audit.php';
 hak_wajib($db, 'riwayat.lihat');
 require_once '../config/crypto.php';
 require_once '../config/helper.php';
@@ -244,6 +245,29 @@ $sheet->mergeCells('A' . $row_num . ':B' . $row_num);
 $sheet->setCellValue('A' . $row_num, 'Total: ' . count($semua_pensiunan) . ' pensiunan');
 $sheet->getStyle('A' . $row_num)->getFont()->setBold(true)->setItalic(true);
 
+// === RINGKASAN PER KUARTAL ===
+$row_num += 2;
+$sheet->setCellValue('A' . $row_num, 'Ringkasan per kuartal');
+$sheet->getStyle('A' . $row_num)->getFont()->setBold(true);
+$row_num++;
+$sheet->fromArray(['Kuartal', 'Disetujui', 'Menunggu Verifikasi', 'Ditolak', 'Belum lapor'], null, 'A' . $row_num);
+$sheet->getStyle('A' . $row_num . ':E' . $row_num)->getFont()->setBold(true);
+$row_num++;
+foreach ($kuartal_tampil as $q_key => $q_label) {
+    $hitung = ['Disetujui' => 0, 'Menunggu Verifikasi' => 0, 'Ditolak' => 0, 'Belum lapor' => 0];
+    foreach ($semua_pensiunan as $p) {
+        $st = $lapor_map[$p['npk']][$q_key]['status'] ?? null;
+        $hitung[($st !== null && isset($hitung[$st])) ? $st : 'Belum lapor']++;
+    }
+    $sheet->fromArray([$q_label, $hitung['Disetujui'], $hitung['Menunggu Verifikasi'], $hitung['Ditolak'], $hitung['Belum lapor']], null, 'A' . $row_num);
+    $row_num++;
+}
+
+// === CETAK ===
+$row_num++;
+$sheet->setCellValue('A' . $row_num, 'Dicetak: ' . date('d-m-Y H:i') . ' oleh ' . ($_SESSION['admin_nama'] ?? $_SESSION['admin_username']));
+$sheet->getStyle('A' . $row_num)->getFont()->setItalic(true)->setSize(9);
+
 // === AUTO SIZE ===
 foreach (range('A', $last_col) as $col) {
     $sheet->getColumnDimension($col)->setAutoSize(true);
@@ -259,6 +283,12 @@ if (!empty($filter_kuartal)) $filter_suffix .= '_Q' . $filter_kuartal;
 if (!empty($filter_status))  $filter_suffix .= '_' . str_replace(' ', '', $filter_status);
 
 $filename = 'Riwayat_Lapor_Diri' . $filter_suffix . '_' . $tanggal_file . '.xlsx';
+
+// Catatan audit: setiap unduhan dicatat, tanpa isi data pensiunan.
+audit_tulis($db, null, 'lapor_diri', 'export_riwayat', null,
+    'Ekspor riwayat lapor ' . $tahun_export
+    . (!empty($filter_kuartal) ? ' Q' . $filter_kuartal : '')
+    . (!empty($filter_status) ? ' ' . $filter_status : ''), $_SESSION['admin_username']);
 
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header('Content-Disposition: attachment; filename="' . $filename . '"');

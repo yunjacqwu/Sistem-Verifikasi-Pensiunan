@@ -47,20 +47,33 @@ $menu = [
 
     <!-- Menu navigasi -->
     <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
-        <?php foreach ($menu as $file => $item): if (!hak_boleh_berkas($db, $file)) continue; ?>
-            <a href="<?= $file; ?>" class="<?= ($current_page === $file) ? $active_class : $inactive_class; ?>">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <?= $item['icon']; ?>
-                </svg>
-                <span class="font-medium text-sm flex-1"><?= $item['label']; ?></span>
+        <?php
+        $struktur_menu = [
+            'Ringkasan' => ['dashboard.php'],
+            'Data'      => ['data_pensiunan.php', 'riwayat_absen.php', 'kelola_dokumen.php', 'import_pensiunan.php', 'monitoring_lapor.php'],
+            'Sistem'    => ['audit_log.php', 'kelola_admin.php'],
+        ];
+        foreach ($struktur_menu as $judul_grup => $berkas_grup):
+            // Grup yang semua itemnya disembunyikan (karena hak) tidak ditampilkan, termasuk judulnya.
+            $tampil_grup = array_values(array_filter($berkas_grup, fn($f) => isset($menu[$f]) && hak_boleh_berkas($db, $f)));
+            if (!$tampil_grup) continue;
+        ?>
+            <p class="px-4 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500"><?= $judul_grup; ?></p>
+            <?php foreach ($tampil_grup as $file): $item = $menu[$file]; ?>
+                <a href="<?= $file; ?>" class="<?= ($current_page === $file) ? $active_class : $inactive_class; ?>">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <?= $item['icon']; ?>
+                    </svg>
+                    <span class="font-medium text-sm flex-1"><?= $item['label']; ?></span>
 
-                <?php if ($item['badge'] > 0): ?>
-                    <!-- Badge angka untuk menu lain -->
-                    <span class="ml-auto bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center flex-shrink-0">
-                        <?= $item['badge'] > 99 ? '99+' : $item['badge']; ?>
-                    </span>
-                <?php endif; ?>
-            </a>
+                    <?php if ($item['badge'] > 0): ?>
+                        <!-- Badge angka untuk menu lain -->
+                        <span class="ml-auto bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center flex-shrink-0">
+                            <?= $item['badge'] > 99 ? '99+' : $item['badge']; ?>
+                        </span>
+                    <?php endif; ?>
+                </a>
+            <?php endforeach; ?>
         <?php endforeach; ?>
     </nav>
 
